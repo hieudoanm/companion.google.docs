@@ -18,6 +18,8 @@ built-in Tools → Citations sidebar to create a citation source.
 - `docs/` — product/technical specification (numbered `00`–`12` + `spec.md`).
 - `scripts/` — `install.sh` (release artifacts) + `install-local.sh` (local
   build).
+- `.github/workflows/ci.yaml` — extension quality + build + `latest` release +
+  landing build/deploy to GitHub Pages.
 - `README.md` — user setup, usage, limitations, privacy, and permissions.
 
 ## Commands
