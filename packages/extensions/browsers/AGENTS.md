@@ -1,0 +1,59 @@
+# AGENTS.md — packages/extensions/browsers
+
+Scope: the `@google-docs-companion/browser` extension. It accepts a DOI or
+DOI URL, fetches Crossref metadata through the background context, and fills
+Google Docs' citations sidebar. Ships as two variants: MV3 (`dist/v3`,
+Chrome/Edge/Chromium and modern Firefox) and MV2 (`dist/v2`, Firefox/legacy).
+
+## Structure
+
+| Path                         | Holds                                                                 |
+| ---------------------------- | --------------------------------------------------------------------- |
+| `src/background/index.ts`    | Runtime listener for Crossref lookups                                 |
+| `src/content/index.ts`       | In-document DOI panel + add-citation message handling                 |
+| `src/popup/index.ts`         | Browser-action popup wiring                                           |
+| `src/features/crossref/`     | DOI extraction, API client, Crossref normalization, display summaries |
+| `src/features/google-docs/`  | DOM primitives, field mapping, citations-sidebar automation           |
+| `public/manifest/v2\|v3/`    | Per-variant manifests (keep metadata in sync)                         |
+| `public/icons/`              | PNG icons + `icon.svg` source                                         |
+| `vite.config.ts`, `Makefile` | Dual build + zip/xpi/crx packaging                                    |
+| `dist/`, `download/`         | Build output + packaged artifacts (gitignored)                        |
+
+## Commands
+
+```bash
+pnpm run typecheck   # tsc --noEmit
+pnpm run test        # vitest (jsdom)
+pnpm run lint:check  # eslint
+pnpm run format      # prettier
+make build           # vite builds + assemble dist/v2 and dist/v3
+make lint            # web-ext lint both variants
+make package         # build + zip/xpi/crx artifacts in download/
+```
+
+## Conventions
+
+- Strict TypeScript, no runtime dependencies, no remote code, analytics, or
+  telemetry.
+- `features/crossref/doi.ts` is the only DOI parsing/canonicalization logic;
+  `normalize.ts` owns Crossref-to-Google source mapping.
+- Google Docs automation is best-effort because there is no public citations
+  API. Prefer accessibility labels and text over generated GM3/Wiz class names;
+  use the `appsKixCitationsSidebar*` classes only as fallback anchors.
+- Synthetic clicks need pointer-like `mousedown`/`mouseup`/`click` sequences
+  with viewport coordinates. Plain `.click()` is not reliable for Google Docs
+  menus/selects.
+- The live citations form is style-dependent: APA/Chicago journal-article forms
+  expose DOI fields; MLA exposes Standard number plus access-date fields.
+  Account for this instead of assuming one fixed field set.
+- Corporation/literal contributors require checking the contributor row's
+  Corporation/organisation checkbox before filling the replacement name field.
+- Runtime code must not use browser-only DOM globals in the background worker.
+
+## Validation
+
+`pnpm run typecheck` + `pnpm run test` + `pnpm run lint:check` clean; `make
+build` succeeds; `web-ext lint` has zero errors. Expected warnings include the
+static `innerHTML` panel template, Firefox data-collection min-version notices,
+and Firefox ignoring `background.service_worker` in the MV3 compatibility
+manifest (`background.scripts` is intentionally present as its fallback).

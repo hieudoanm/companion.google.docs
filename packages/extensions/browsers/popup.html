@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Google Docs Companion</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      body {
+        width: 360px;
+        margin: 0;
+        background: #f8f9fa;
+        color: #202124;
+        font:
+          13px/1.45 system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          sans-serif;
+      }
+      header {
+        padding: 14px 16px;
+        background: white;
+        border-bottom: 1px solid #e8eaed;
+      }
+      h1 {
+        margin: 0;
+        color: #1a73e8;
+        font-size: 16px;
+      }
+      header p {
+        margin: 3px 0 0;
+        color: #5f6368;
+        font-size: 11px;
+      }
+      form {
+        display: grid;
+        gap: 11px;
+        padding: 14px 16px;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+        font-weight: 600;
+        color: #3c4043;
+      }
+      input[type='text'],
+      select {
+        width: 100%;
+        border: 1px solid #dadce0;
+        border-radius: 7px;
+        padding: 8px 9px;
+        background: white;
+        color: #202124;
+        font: inherit;
+      }
+      input[type='text']:focus,
+      select:focus {
+        outline: 2px solid #a8c7fa;
+        border-color: #1a73e8;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 500;
+      }
+      .check input {
+        width: 14px;
+        height: 14px;
+        accent-color: #1a73e8;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      button {
+        border: 1px solid #dadce0;
+        border-radius: 7px;
+        padding: 8px 10px;
+        background: white;
+        color: #1a73e8;
+        cursor: pointer;
+        font:
+          700 13px system-ui,
+          sans-serif;
+      }
+      button.primary {
+        border-color: #1a73e8;
+        background: #1a73e8;
+        color: white;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .preview {
+        display: none;
+        margin: 0 16px 12px;
+        padding: 10px;
+        border: 1px solid #e8eaed;
+        border-radius: 8px;
+        background: white;
+      }
+      .preview.visible {
+        display: block;
+      }
+      .preview strong {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .preview span {
+        display: block;
+        color: #5f6368;
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .status {
+        min-height: 18px;
+        margin: 0;
+        padding: 0 16px 14px;
+        color: #5f6368;
+        font-size: 12px;
+        white-space: pre-wrap;
+      }
+      .status.error {
+        color: #b3261e;
+      }
+      .status.success {
+        color: #137333;
+      }
+      .hint {
+        margin: 0;
+        padding: 0 16px 14px;
+        color: #5f6368;
+        font-size: 11px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Google Docs Companion</h1>
+      <p>Crossref DOI metadata → Google Docs citations</p>
+    </header>
+    <form id="doiForm">
+      <label>
+        DOI or DOI link
+        <input
+          id="doiInput"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="10.1038/nature12373 or https://doi.org/…"
+          autofocus
+        />
+      </label>
+      <label>
+        Citation style
+        <select id="styleInput">
+          <option value="current">Use current Google Docs style</option>
+          <option value="APA">APA</option>
+          <option value="MLA">MLA</option>
+          <option value="Chicago Author-Date">Chicago Author-Date</option>
+        </select>
+      </label>
+      <label class="check">
+        <input id="reviewInput" type="checkbox" />
+        Review the form before saving
+      </label>
+      <div class="actions">
+        <button id="fetchButton" type="submit">Fetch metadata</button>
+        <button id="addButton" class="primary" type="button" disabled>
+          Add citation
+        </button>
+      </div>
+    </form>
+    <div id="preview" class="preview">
+      <strong id="previewTitle"></strong>
+      <span id="previewAuthors"></span>
+      <span id="previewMetadata"></span>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <p class="hint">
+      Open the target Google Doc in the current tab, fetch the DOI, then add it.
+      The in-page panel shows automation progress.
+    </p>
+    <script type="module" src="/src/popup/index.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+# Google Docs Companion
+
+Browser extensions that turn a DOI or DOI link into a source in Google Docs' built-in **Tools → Citations** sidebar, using metadata from the public [Crossref API](https://api.crossref.org/).
+
+## Features
+
+- Accepts bare DOIs, `doi:` prefixes, and `https://doi.org/…` links.
+- Fetches title, contributors, container, publisher, date, volume, issue, pages, URL, and identifier metadata from Crossref.
+- Maps common Crossref work types to Google Docs source types; journal and proceedings articles use **Journal article** accessed by **Website**.
+- Opens and fills the current Google Docs citations UI, including:
+  - MLA, APA, and Chicago Author-Date style selection;
+  - multiple contributors;
+  - corporation/organisation contributors;
+  - style-specific DOI fields;
+  - access dates and publication metadata.
+- Offers an in-document DOI panel and a browser-action popup.
+- Can stop before saving so you can review the generated citation-source form.
+- No analytics, telemetry, remote code, or backend service.
+
+## Repository structure
+
+```text
+packages/extensions/browsers/   # @google-docs-companion/browser
+├── src/background/             # Crossref lookup runtime messages
+├── src/content/                # in-page panel and popup message handling
+├── src/features/crossref/      # DOI parsing, API client, Crossref normalization
+├── src/features/google-docs/   # citations-sidebar DOM automation
+├── src/popup/                  # browser-action popup logic
+├── public/manifest/v2/         # Firefox/legacy MV2 manifest
+├── public/manifest/v3/         # Chromium/modern Firefox MV3 manifest
+└── Makefile                    # dist and package assembly
+scripts/install-local.sh        # build and unpack/copy a local install
+```
+
+## Requirements
+
+- Node.js 26.15.0 or newer
+- pnpm 12 or newer
+- GNU make
+
+## Build
+
+```bash
+pnpm install
+pnpm typecheck
+pnpm lint:check
+pnpm test
+pnpm build
+```
+
+The build writes unpacked extensions to:
+
+- `packages/extensions/browsers/dist/v2` — Manifest V2, intended for Firefox/legacy browsers
+- `packages/extensions/browsers/dist/v3` — Manifest V3, intended for Chrome/Edge/Chromium and modern Firefox
+
+Create zip/xpi/crx artifacts with:
+
+```bash
+pnpm extension:package
+```
+
+Artifacts are written to `packages/extensions/browsers/download/`.
+
+## Install locally
+
+```bash
+./scripts/install-local.sh --chrome
+```
+
+Then open `chrome://extensions` (or the equivalent page in Edge/Brave/Chromium), enable **Developer mode**, choose **Load unpacked**, and select the printed directory.
+
+For Firefox:
+
+```bash
+./scripts/install-local.sh --firefox
+```
+
+Then open `about:debugging#/runtime/this-firefox` and load the printed `.xpi` as a temporary add-on. Permanent unsigned self-hosted installs are not accepted by release Firefox.
+
+## Usage
+
+1. Open a Google Doc.
+2. Either:
+   - click the blue **DOI** button in the lower-right corner of the document; or
+   - open the **Google Docs Companion** browser-action popup.
+3. Paste a DOI such as `10.1038/nature12373` or a DOI URL.
+4. Click **Fetch metadata** and review the preview.
+5. Optionally choose a citation style and enable **Review the form before saving**.
+6. Click **Add citation**.
+
+The extension opens **Tools → Citations**, starts a new citation source, fills the form, and either saves it or leaves it open for review. After the source is saved, use Google Docs' normal citation controls to insert in-text citations or a bibliography.
+
+## Limitations
+
+- Google does not provide a public API for adding citation sources. The extension automates the visible citations sidebar through accessibility labels and stable-ish DOM classes; Google UI changes can break it.
+- Google Docs shows different fields for different citation styles. APA and Chicago expose a dedicated DOI field for journal articles accessed by website. MLA currently exposes **Standard number** instead; the extension places the DOI there when that field exists and always uses the DOI resolver URL in the URL field.
+- Crossref metadata quality varies by publisher. Enable review mode before saving if correctness is important.
+- The extension does not insert the in-text citation or bibliography entry into the document body; it adds the source to Google Docs' citation tool.
+
+## Privacy and permissions
+
+The extension only communicates with `api.crossref.org` for metadata lookup. It does not collect, store, or transmit browsing data. Host access to `docs.google.com` is required for the content script and citation-sidebar automation; `activeTab` lets the popup identify the current document tab.
