@@ -4,8 +4,9 @@ import {
   isGoogleDocsDocumentUrl,
   queryActiveTab,
   sendCitationToTab,
+  sendLoremToTab,
 } from '../shared/runtime';
-import type { CitationSource, CitationStyle } from '../shared/types';
+import type { CitationSource, CitationStyle, LoremUnit } from '../shared/types';
 
 const element = <T extends HTMLElement>(id: string): T => {
   const found = document.getElementById(id);
@@ -26,6 +27,10 @@ const previewTitle = element<HTMLElement>('previewTitle');
 const previewAuthors = element<HTMLElement>('previewAuthors');
 const previewMetadata = element<HTMLElement>('previewMetadata');
 const statusElement = element<HTMLElement>('status');
+const loremCount = element<HTMLInputElement>('loremCount');
+const loremUnit = element<HTMLSelectElement>('loremUnit');
+const loremClassic = element<HTMLInputElement>('loremClassic');
+const loremInsert = element<HTMLButtonElement>('loremInsert');
 
 let currentSource: CitationSource | null = null;
 let docsTabId: number | null = null;
@@ -41,6 +46,7 @@ const setStatus = (
 
 const updateButtons = (): void => {
   addButton.disabled = !currentSource || docsTabId === null;
+  loremInsert.disabled = docsTabId === null;
 };
 
 const renderPreview = (source: CitationSource): void => {
@@ -130,6 +136,38 @@ addButton.addEventListener('click', () => {
         `${response.message}\nYou can close this popup; progress is shown in the document panel.`,
         'success'
       );
+    } catch (error) {
+      setStatus(
+        error instanceof Error
+          ? `${error.message}\nReload the Google Doc if the extension was just installed or updated.`
+          : 'Could not reach the Google Docs tab.',
+        'error'
+      );
+    } finally {
+      updateButtons();
+    }
+  })();
+});
+
+loremInsert.addEventListener('click', () => {
+  void (async () => {
+    if (docsTabId === null) {
+      return;
+    }
+    loremInsert.disabled = true;
+    setStatus('Inserting lorem ipsum into the document…');
+    try {
+      const response = await sendLoremToTab(docsTabId, {
+        type: 'google-docs-companion:insert-lorem',
+        unit: loremUnit.value as LoremUnit,
+        count: Number(loremCount.value),
+        startWithLorem: loremClassic.checked,
+      });
+      if (!response.ok) {
+        setStatus(response.error, 'error');
+        return;
+      }
+      setStatus(response.message, 'success');
     } catch (error) {
       setStatus(
         error instanceof Error

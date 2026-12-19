@@ -25,6 +25,14 @@ const POPUP_HTML = `
     <span id="previewAuthors"></span>
     <span id="previewMetadata"></span>
   </div>
+  <input id="loremCount" type="number" value="3" />
+  <select id="loremUnit">
+    <option value="paragraphs">paragraphs</option>
+    <option value="sentences">sentences</option>
+    <option value="words">words</option>
+  </select>
+  <input id="loremClassic" type="checkbox" checked />
+  <button id="loremInsert" type="button">Insert</button>
   <p id="status"></p>
 `;
 
@@ -107,6 +115,10 @@ const ids = () => ({
   previewAuthors: document.getElementById('previewAuthors') as HTMLElement,
   previewMetadata: document.getElementById('previewMetadata') as HTMLElement,
   status: document.getElementById('status') as HTMLElement,
+  loremCount: document.getElementById('loremCount') as HTMLInputElement,
+  loremUnit: document.getElementById('loremUnit') as HTMLSelectElement,
+  loremClassic: document.getElementById('loremClassic') as HTMLInputElement,
+  loremInsert: document.getElementById('loremInsert') as HTMLButtonElement,
 });
 
 const activeDocsTab = (): void => {
@@ -271,6 +283,93 @@ describe('popup fetch flow', () => {
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect(preview.classList.contains('visible')).toBe(false);
     expect(ids().addButton.disabled).toBe(true);
+  });
+});
+
+describe('popup lorem ipsum flow', () => {
+  it('sends insert-lorem params to the docs tab', async () => {
+    activeDocsTab();
+    await importPopup();
+    spies.tabSend.mockImplementation(
+      (_t: unknown, _m: unknown, callback: (r: unknown) => void) =>
+        callback({ ok: true, message: 'Inserted 3 paragraphs of lorem ipsum.' })
+    );
+    ids().loremInsert.click();
+    await vi.waitFor(() =>
+      expect(ids().status.textContent).toContain('Inserted 3 paragraphs')
+    );
+    expect(spies.tabSend).toHaveBeenCalledWith(
+      5,
+      expect.objectContaining({
+        type: 'google-docs-companion:insert-lorem',
+        unit: 'paragraphs',
+        count: 3,
+        startWithLorem: true,
+      }),
+      expect.any(Function)
+    );
+    expect(ids().status.classList.contains('success')).toBe(true);
+  });
+
+  it('forwards the chosen unit, count, and classic toggle', async () => {
+    activeDocsTab();
+    await importPopup();
+    spies.tabSend.mockImplementation(
+      (_t: unknown, _m: unknown, callback: (r: unknown) => void) =>
+        callback({ ok: true, message: 'done' })
+    );
+    ids().loremCount.value = '40';
+    ids().loremUnit.value = 'words';
+    ids().loremClassic.checked = false;
+    ids().loremInsert.click();
+    await vi.waitFor(() => expect(ids().status.textContent).toContain('done'));
+    expect(spies.tabSend).toHaveBeenCalledWith(
+      5,
+      expect.objectContaining({
+        unit: 'words',
+        count: 40,
+        startWithLorem: false,
+      }),
+      expect.any(Function)
+    );
+  });
+
+  it('reports insertion errors from the tab', async () => {
+    activeDocsTab();
+    await importPopup();
+    spies.tabSend.mockImplementation(
+      (_t: unknown, _m: unknown, callback: (r: unknown) => void) =>
+        callback({ ok: false, error: 'Editor not found.' })
+    );
+    ids().loremInsert.click();
+    await vi.waitFor(() =>
+      expect(ids().status.textContent).toBe('Editor not found.')
+    );
+    expect(ids().status.classList.contains('error')).toBe(true);
+  });
+
+  it('handles a dead tab channel for lorem insertion', async () => {
+    activeDocsTab();
+    await importPopup();
+    spies.tabSend.mockImplementation(() => {
+      // never calls back — simulating is covered in the citation flow;
+      // here we just ensure no synchronous throw
+      return undefined as never;
+    });
+    ids().loremInsert.click();
+    expect(ids().status.textContent).toContain('Inserting lorem ipsum');
+  });
+
+  it('keeps lorem insert disabled without a docs tab', async () => {
+    spies.query.mockImplementation(
+      (_q: unknown, callback: (tabs: unknown[]) => void) =>
+        callback([{ id: 5, url: 'https://example.com' }])
+    );
+    await importPopup();
+    await vi.waitFor(() =>
+      expect(ids().status.textContent).toContain('Open a Google Doc')
+    );
+    expect(ids().loremInsert.disabled).toBe(true);
   });
 });
 

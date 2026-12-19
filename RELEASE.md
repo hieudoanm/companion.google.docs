@@ -11,6 +11,8 @@ public Crossref API.
   journal, publisher, volume, issue, pages, and dates.
 - Adapts to MLA, APA, and Chicago form variants — dedicated DOI field in
   APA/Chicago, Standard number + `doi.org` URL in MLA.
+- Generates lorem ipsum placeholder text (paragraphs, sentences, or words)
+  and inserts it at the document cursor, with a clipboard fallback.
 - Runs only on `docs.google.com`; the only network call is the Crossref
   lookup. No analytics, no accounts, no remote code.
 

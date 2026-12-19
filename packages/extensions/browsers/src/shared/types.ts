@@ -43,12 +43,25 @@ export interface AddCitationMessage {
   reviewBeforeSave: boolean;
 }
 
-export type CompanionMessage = FetchDoiMessage | AddCitationMessage;
+export type LoremUnit = 'paragraphs' | 'sentences' | 'words';
+
+export interface InsertLoremMessage {
+  type: 'google-docs-companion:insert-lorem';
+  unit: LoremUnit;
+  count: number;
+  startWithLorem: boolean;
+}
+
+export type CompanionMessage =
+  FetchDoiMessage | AddCitationMessage | InsertLoremMessage;
 
 export type FetchDoiResponse =
   { ok: true; source: CitationSource } | { ok: false; error: string };
 
 export type AddCitationResponse =
+  { ok: true; message: string } | { ok: false; error: string };
+
+export type InsertLoremResponse =
   { ok: true; message: string } | { ok: false; error: string };
 
 export const isFetchDoiMessage = (value: unknown): value is FetchDoiMessage =>
@@ -65,3 +78,14 @@ export const isAddCitationMessage = (
   (value as { type?: unknown }).type === 'google-docs-companion:add-citation' &&
   typeof (value as { source?: unknown }).source === 'object' &&
   (value as { source?: unknown }).source !== null;
+
+export const isInsertLoremMessage = (
+  value: unknown
+): value is InsertLoremMessage =>
+  typeof value === 'object' &&
+  value !== null &&
+  (value as { type?: unknown }).type === 'google-docs-companion:insert-lorem' &&
+  ['paragraphs', 'sentences', 'words'].includes(
+    (value as { unit?: unknown }).unit as string
+  ) &&
+  typeof (value as { count?: unknown }).count === 'number';

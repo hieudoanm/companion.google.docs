@@ -16,6 +16,15 @@ vi.mock('../features/google-docs/automation', () => ({
     addCitationToGoogleDocs(...args),
 }));
 
+const insertTextIntoGoogleDocs = vi.fn();
+const copyToClipboard = vi.fn();
+
+vi.mock('../features/google-docs/insert', () => ({
+  insertTextIntoGoogleDocs: (...args: unknown[]) =>
+    insertTextIntoGoogleDocs(...args),
+  copyToClipboard: (...args: unknown[]) => copyToClipboard(...args),
+}));
+
 const source: CitationSource = {
   doi: '10.1000/xyz',
   title: 'Content article',
@@ -66,12 +75,18 @@ const ui = () => {
     previewTitle: root.querySelector('.preview-title') as HTMLElement,
     previewAuthors: root.querySelector('.preview-authors') as HTMLElement,
     previewMetadata: root.querySelector('.preview-metadata') as HTMLElement,
+    loremCount: root.querySelector('.lorem-count') as HTMLInputElement,
+    loremUnit: root.querySelector('.lorem-unit') as HTMLSelectElement,
+    loremClassic: root.querySelector('.lorem-classic') as HTMLInputElement,
+    loremInsert: root.querySelector('.lorem-insert') as HTMLButtonElement,
     status: root.querySelector('.status') as HTMLElement,
   };
 };
 
 beforeEach(() => {
   addCitationToGoogleDocs.mockReset();
+  insertTextIntoGoogleDocs.mockReset();
+  copyToClipboard.mockReset();
   runtimeSend =
     vi.fn<(message: unknown, callback: (response: unknown) => void) => void>();
   vi.stubGlobal('chrome', {
@@ -360,5 +375,130 @@ describe('content runtime message listener', () => {
     });
     resolveFirst?.({ message: 'done', warnings: [] });
     await vi.waitFor(() => expect(first).toHaveBeenCalled());
+  });
+});
+
+describe('content lorem ipsum panel', () => {
+  it('renders the lorem controls with defaults', async () => {
+    await importContent();
+    const { loremCount, loremUnit, loremClassic, loremInsert } = ui();
+    expect(loremCount.value).toBe('3');
+    expect(loremUnit.value).toBe('paragraphs');
+    expect(loremClassic.checked).toBe(true);
+    expect(loremInsert.textContent).toContain('Insert at cursor');
+  });
+
+  it('inserts generated lorem ipsum at the cursor', async () => {
+    insertTextIntoGoogleDocs.mockReturnValue({ ok: true });
+    await importContent();
+    const { loremInsert, loremUnit, loremCount, status } = ui();
+    loremCount.value = '10';
+    loremUnit.value = 'words';
+    loremInsert.click();
+    await vi.waitFor(() =>
+      expect(status.textContent).toContain('Inserted 10 words of lorem ipsum')
+    );
+    expect(insertTextIntoGoogleDocs).toHaveBeenCalledTimes(1);
+    const inserted = insertTextIntoGoogleDocs.mock.calls[0]?.[0] as string;
+    expect(inserted.split(/\s+/)).toHaveLength(10);
+    expect(inserted.startsWith('Lorem ipsum dolor sit amet')).toBe(true);
+    expect(status.classList.contains('success')).toBe(true);
+  });
+
+  it('copies to the clipboard when direct insertion fails', async () => {
+    insertTextIntoGoogleDocs.mockReturnValue({
+      ok: false,
+      error: 'The editor rejected the insertion.',
+    });
+    copyToClipboard.mockResolvedValue(true);
+    await importContent();
+    const { loremInsert, status } = ui();
+    loremInsert.click();
+    await vi.waitFor(() => expect(status.textContent).toContain('clipboard'));
+    expect(status.textContent).toContain('rejected');
+    expect(copyToClipboard).toHaveBeenCalledTimes(1);
+    expect(status.classList.contains('error')).toBe(true);
+  });
+
+  it('reports the plain error when clipboard copy also fails', async () => {
+    insertTextIntoGoogleDocs.mockReturnValue({
+      ok: false,
+      error: 'No editor surface.',
+    });
+    copyToClipboard.mockResolvedValue(false);
+    await importContent();
+    ui().loremInsert.click();
+    await vi.waitFor(() =>
+      expect(ui().status.textContent).toBe('No editor surface.')
+    );
+  });
+
+  it('separates paragraphs with blank lines for paragraph units', async () => {
+    insertTextIntoGoogleDocs.mockReturnValue({ ok: true });
+    await importContent();
+    const { loremInsert, loremCount, loremUnit } = ui();
+    loremCount.value = '2';
+    loremUnit.value = 'paragraphs';
+    loremInsert.click();
+    await vi.waitFor(() => expect(insertTextIntoGoogleDocs).toHaveBeenCalled());
+    const inserted = insertTextIntoGoogleDocs.mock.calls[0]?.[0] as string;
+    expect(inserted.split('\n\n')).toHaveLength(2);
+  });
+});
+
+describe('content insert-lorem message', () => {
+  const loremMessage = () => ({
+    type: 'google-docs-companion:insert-lorem',
+    unit: 'sentences',
+    count: 5,
+    startWithLorem: false,
+  });
+
+  it('handles insert-lorem messages and responds with the result', async () => {
+    insertTextIntoGoogleDocs.mockReturnValue({ ok: true });
+    await importContent();
+    const sendResponse = vi.fn();
+    expect(listener(loremMessage(), null, sendResponse)).toBe(true);
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
+    expect(sendResponse).toHaveBeenCalledWith({
+      ok: true,
+      message: 'Inserted 5 sentences of lorem ipsum at the cursor.',
+    });
+    const inserted = insertTextIntoGoogleDocs.mock.calls[0]?.[0] as string;
+    const sentences = inserted.split('.').filter((s) => s.trim().length > 0);
+    expect(sentences).toHaveLength(5);
+    expect(inserted.startsWith('Lorem ipsum')).toBe(false);
+  });
+
+  it('responds with the insertion error', async () => {
+    insertTextIntoGoogleDocs.mockReturnValue({
+      ok: false,
+      error: 'blocked',
+    });
+    copyToClipboard.mockResolvedValue(false);
+    await importContent();
+    const sendResponse = vi.fn();
+    listener(loremMessage(), null, sendResponse);
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
+    expect(sendResponse).toHaveBeenCalledWith({ ok: false, error: 'blocked' });
+  });
+
+  it('rejects malformed lorem messages', async () => {
+    await importContent();
+    const sendResponse = vi.fn();
+    expect(
+      listener(
+        { type: 'google-docs-companion:insert-lorem', unit: 'books', count: 3 },
+        null,
+        sendResponse
+      )
+    ).toBe(false);
+    expect(
+      listener(
+        { type: 'google-docs-companion:insert-lorem', unit: 'words' },
+        null,
+        sendResponse
+      )
+    ).toBe(false);
   });
 });

@@ -2,6 +2,7 @@ import type {
   AddCitationResponse,
   CompanionMessage,
   FetchDoiResponse,
+  InsertLoremResponse,
 } from './types';
 
 const lastRuntimeError = (): Error | null => {
@@ -62,6 +63,15 @@ export const sendCitationToTab = (
   >
 ): Promise<AddCitationResponse> =>
   sendTabMessage<AddCitationResponse>(tabId, message);
+
+export const sendLoremToTab = (
+  tabId: number,
+  message: Extract<
+    CompanionMessage,
+    { type: 'google-docs-companion:insert-lorem' }
+  >
+): Promise<InsertLoremResponse> =>
+  sendTabMessage<InsertLoremResponse>(tabId, message);
 
 export const isGoogleDocsDocumentUrl = (url: string | undefined): boolean => {
   if (!url) {

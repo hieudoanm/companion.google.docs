@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { isAddCitationMessage, isFetchDoiMessage } from './types';
+import {
+  isAddCitationMessage,
+  isFetchDoiMessage,
+  isInsertLoremMessage,
+} from './types';
 
 describe('isFetchDoiMessage', () => {
   it('accepts a well-formed fetch message', () => {
@@ -52,6 +56,61 @@ describe('isAddCitationMessage', () => {
       isAddCitationMessage({
         type: 'google-docs-companion:fetch-doi',
         source: {},
+      })
+    ).toBe(false);
+  });
+});
+
+describe('isInsertLoremMessage', () => {
+  it('accepts a well-formed insert-lorem message', () => {
+    expect(
+      isInsertLoremMessage({
+        type: 'google-docs-companion:insert-lorem',
+        unit: 'paragraphs',
+        count: 3,
+        startWithLorem: true,
+      })
+    ).toBe(true);
+    expect(
+      isInsertLoremMessage({
+        type: 'google-docs-companion:insert-lorem',
+        unit: 'sentences',
+        count: 5,
+        startWithLorem: false,
+      })
+    ).toBe(true);
+    expect(
+      isInsertLoremMessage({
+        type: 'google-docs-companion:insert-lorem',
+        unit: 'words',
+        count: 100,
+        startWithLorem: true,
+      })
+    ).toBe(true);
+  });
+
+  it('rejects malformed messages', () => {
+    expect(isInsertLoremMessage(null)).toBe(false);
+    expect(isInsertLoremMessage({})).toBe(false);
+    expect(
+      isInsertLoremMessage({
+        type: 'google-docs-companion:insert-lorem',
+        unit: 'books',
+        count: 3,
+      })
+    ).toBe(false);
+    expect(
+      isInsertLoremMessage({
+        type: 'google-docs-companion:insert-lorem',
+        unit: 'words',
+        count: '3',
+      })
+    ).toBe(false);
+    expect(
+      isInsertLoremMessage({
+        type: 'google-docs-companion:add-citation',
+        unit: 'words',
+        count: 3,
       })
     ).toBe(false);
   });

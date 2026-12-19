@@ -11,6 +11,7 @@ import {
   PiIdentificationCard,
   PiQuotes,
   PiShieldCheck,
+  PiTextAlignLeft,
 } from 'react-icons/pi';
 
 export const metadata: Metadata = {
@@ -40,6 +41,11 @@ const FEATURES = [
     icon: PiBookOpen,
     title: 'Books, chapters, articles',
     body: 'Journal and proceedings articles, books, book sections, and newspaper articles are mapped to the right Google Docs source type, with corporate authors handled too.',
+  },
+  {
+    icon: PiTextAlignLeft,
+    title: 'Lorem ipsum at the cursor',
+    body: 'Generate paragraphs, sentences, or words of placeholder text and insert them straight into the document — typed through the editor’s own input surface, with a clipboard fallback.',
   },
   {
     icon: PiShieldCheck,

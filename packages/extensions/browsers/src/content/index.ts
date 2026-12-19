@@ -1,13 +1,22 @@
 import { addCitationToGoogleDocs } from '../features/google-docs/automation';
+import {
+  copyToClipboard,
+  insertTextIntoGoogleDocs,
+} from '../features/google-docs/insert';
 import { authorsSummary, metadataSummary } from '../features/crossref/citation';
+import { generateLorem } from '../features/lorem/generate';
 import { createLogger } from '../shared/logger';
 import { fetchDoi } from '../shared/runtime';
 import {
   isAddCitationMessage,
+  isInsertLoremMessage,
   type AddCitationMessage,
   type AddCitationResponse,
   type CitationSource,
   type CitationStyle,
+  type InsertLoremMessage,
+  type InsertLoremResponse,
+  type LoremUnit,
 } from '../shared/types';
 
 const log = createLogger('content');
@@ -28,6 +37,10 @@ interface PanelElements {
   previewTitle: HTMLElement;
   previewAuthors: HTMLElement;
   previewMetadata: HTMLElement;
+  loremCount: HTMLInputElement;
+  loremUnit: HTMLSelectElement;
+  loremClassic: HTMLInputElement;
+  loremInsert: HTMLButtonElement;
   status: HTMLElement;
 }
 
@@ -93,6 +106,19 @@ const css = `
   }
   .status.error { color: #b3261e; }
   .status.success { color: #137333; }
+  .lorem {
+    display: grid; gap: 8px; margin: 0 14px 12px; padding-top: 12px;
+    border-top: 1px solid #e8eaed;
+  }
+  .lorem-title { font-weight: 700; font-size: 12px; color: #3c4043; }
+  .lorem-row { display: grid; grid-template-columns: 5.5rem 1fr; gap: 8px; }
+  .lorem input[type="number"], .lorem select {
+    width: 100%; border: 1px solid #dadce0; border-radius: 7px;
+    padding: 7px 8px; color: #202124; background: white; font: inherit;
+  }
+  .lorem input[type="number"]:focus, .lorem select:focus {
+    outline: 2px solid #a8c7fa; border-color: #1a73e8;
+  }
 `;
 
 const html = `
@@ -129,6 +155,22 @@ const html = `
       <strong class="preview-title"></strong>
       <span class="preview-authors"></span>
       <span class="preview-metadata"></span>
+    </div>
+    <div class="lorem">
+      <div class="lorem-title">Lorem ipsum</div>
+      <div class="lorem-row">
+        <input class="lorem-count" type="number" min="1" max="50" value="3" aria-label="Amount" />
+        <select class="lorem-unit" aria-label="Unit">
+          <option value="paragraphs">paragraphs</option>
+          <option value="sentences">sentences</option>
+          <option value="words">words</option>
+        </select>
+      </div>
+      <label class="check">
+        <input class="lorem-classic" type="checkbox" checked />
+        Start with “Lorem ipsum…”
+      </label>
+      <button class="button primary lorem-insert" type="button">Insert at cursor</button>
     </div>
     <p class="status" role="status"></p>
   </section>
@@ -174,6 +216,10 @@ const ensurePanel = (): PanelElements => {
     previewTitle: requiredElement(shadow, '.preview-title'),
     previewAuthors: requiredElement(shadow, '.preview-authors'),
     previewMetadata: requiredElement(shadow, '.preview-metadata'),
+    loremCount: requiredElement(shadow, '.lorem-count'),
+    loremUnit: requiredElement(shadow, '.lorem-unit'),
+    loremClassic: requiredElement(shadow, '.lorem-classic'),
+    loremInsert: requiredElement(shadow, '.lorem-insert'),
     status: requiredElement(shadow, '.status'),
   };
   wirePanel(elements);
@@ -293,6 +339,27 @@ const addCurrentSource = async (
   }
 };
 
+const insertLorem = async (
+  ui: PanelElements,
+  options: { unit: LoremUnit; count: number; startWithLorem: boolean }
+): Promise<InsertLoremResponse> => {
+  const text = generateLorem(options);
+  const outcome = insertTextIntoGoogleDocs(text);
+  if (outcome.ok) {
+    const message = `Inserted ${options.count} ${options.unit} of lorem ipsum at the cursor.`;
+    setStatus(ui, message, 'success');
+    return { ok: true, message };
+  }
+  const copied = await copyToClipboard(text);
+  if (copied) {
+    const message = `${outcome.error}\nThe generated text is on your clipboard — paste it with Ctrl+V / Cmd+V.`;
+    setStatus(ui, message, 'error');
+    return { ok: false, error: message };
+  }
+  setStatus(ui, outcome.error, 'error');
+  return { ok: false, error: outcome.error };
+};
+
 const wirePanel = (ui: PanelElements): void => {
   ui.launcher.addEventListener('click', () => {
     showPanel(ui);
@@ -319,6 +386,24 @@ const wirePanel = (ui: PanelElements): void => {
       ui.review.checked
     );
   });
+  ui.loremInsert.addEventListener('click', () => {
+    void insertLorem(ui, {
+      unit: ui.loremUnit.value as LoremUnit,
+      count: Number(ui.loremCount.value),
+      startWithLorem: ui.loremClassic.checked,
+    });
+  });
+};
+
+const handleInsertLorem = async (
+  message: InsertLoremMessage
+): Promise<InsertLoremResponse> => {
+  const ui = ensurePanel();
+  return insertLorem(ui, {
+    unit: message.unit,
+    count: message.count,
+    startWithLorem: message.startWithLorem,
+  });
 };
 
 const handleAddCitation = async (
@@ -340,22 +425,37 @@ const handleAddCitation = async (
 };
 
 chrome.runtime.onMessage.addListener((raw, _sender, sendResponse) => {
-  if (!isAddCitationMessage(raw)) {
-    return false;
+  if (isAddCitationMessage(raw)) {
+    void handleAddCitation(raw)
+      .then(sendResponse)
+      .catch((error: unknown) => {
+        log.error('citation automation failed', error);
+        sendResponse({
+          ok: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : 'Could not add the citation source.',
+        } satisfies AddCitationResponse);
+      });
+    return true;
   }
-  void handleAddCitation(raw)
-    .then(sendResponse)
-    .catch((error: unknown) => {
-      log.error('citation automation failed', error);
-      sendResponse({
-        ok: false,
-        error:
-          error instanceof Error
-            ? error.message
-            : 'Could not add the citation source.',
-      } satisfies AddCitationResponse);
-    });
-  return true;
+  if (isInsertLoremMessage(raw)) {
+    void handleInsertLorem(raw)
+      .then(sendResponse)
+      .catch((error: unknown) => {
+        log.error('lorem insertion failed', error);
+        sendResponse({
+          ok: false,
+          error:
+            error instanceof Error
+              ? error.message
+              : 'Could not insert the lorem ipsum text.',
+        } satisfies InsertLoremResponse);
+      });
+    return true;
+  }
+  return false;
 });
 
 if (document.body) {

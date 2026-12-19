@@ -44,6 +44,10 @@ thresholds configured in `vitest.config.mts` — CI runs it, not plain `test`.
   telemetry.
 - `features/crossref/doi.ts` is the only DOI parsing/canonicalization logic;
   `normalize.ts` owns Crossref-to-Google source mapping.
+- Text insertion goes through `features/google-docs/insert.ts`: focus the
+  `.docs-texteventtarget-iframe` capture surface and `execCommand` line by
+  line (`insertParagraph` per newline — editors drop raw `\n` in insertText),
+  with a clipboard-copy fallback. Never edit Google Docs DOM directly.
 - Google Docs automation is best-effort because there is no public citations
   API. Prefer accessibility labels and text over generated GM3/Wiz class names;
   use the `appsKixCitationsSidebar*` classes only as fallback anchors.

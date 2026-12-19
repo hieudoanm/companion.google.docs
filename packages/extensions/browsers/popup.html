@@ -140,12 +140,44 @@
         color: #5f6368;
         font-size: 11px;
       }
+      .lorem {
+        display: grid;
+        gap: 8px;
+        margin: 0 16px 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e8eaed;
+      }
+      .lorem-title {
+        font-weight: 700;
+        font-size: 12px;
+        color: #3c4043;
+      }
+      .lorem-row {
+        display: grid;
+        grid-template-columns: 5.5rem 1fr;
+        gap: 8px;
+      }
+      .lorem input[type='number'],
+      .lorem select {
+        width: 100%;
+        border: 1px solid #dadce0;
+        border-radius: 7px;
+        padding: 7px 8px;
+        background: white;
+        color: #202124;
+        font: inherit;
+      }
+      .lorem input[type='number']:focus,
+      .lorem select:focus {
+        outline: 2px solid #a8c7fa;
+        border-color: #1a73e8;
+      }
     </style>
   </head>
   <body>
     <header>
       <h1>Google Docs Companion</h1>
-      <p>Crossref DOI metadata → Google Docs citations</p>
+      <p>Crossref DOI citations + lorem ipsum for Google Docs</p>
     </header>
     <form id="doiForm">
       <label>
@@ -184,6 +216,29 @@
       <strong id="previewTitle"></strong>
       <span id="previewAuthors"></span>
       <span id="previewMetadata"></span>
+    </div>
+    <div class="lorem">
+      <div class="lorem-title">Lorem ipsum</div>
+      <div class="lorem-row">
+        <input
+          id="loremCount"
+          type="number"
+          min="1"
+          max="50"
+          value="3"
+          aria-label="Amount"
+        />
+        <select id="loremUnit" aria-label="Unit">
+          <option value="paragraphs">paragraphs</option>
+          <option value="sentences">sentences</option>
+          <option value="words">words</option>
+        </select>
+      </div>
+      <label class="check">
+        <input id="loremClassic" type="checkbox" checked />
+        Start with “Lorem ipsum…”
+      </label>
+      <button id="loremInsert" type="button">Insert at cursor</button>
     </div>
     <p id="status" class="status" role="status"></p>
     <p class="hint">

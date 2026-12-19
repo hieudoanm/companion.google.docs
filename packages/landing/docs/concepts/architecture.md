@@ -29,7 +29,10 @@ popup (browser action)          content script (docs.google.com)
 - **Content script** — receives the normalised citation and drives the real
   Google Docs UI: opens **Tools → Citations**, selects style and source type,
   adds contributor rows, fills fields, and waits for the save button to enable
-  (`features/google-docs/automation.ts`, `dom.ts`, `fields.ts`).
+  (`features/google-docs/automation.ts`, `dom.ts`, `fields.ts`). It also hosts
+  the lorem ipsum flow: `features/lorem/generate.ts` produces the text and
+  `features/google-docs/insert.ts` types it into the editor through the hidden
+  input surface, segmenting blank lines into paragraph breaks.
 
 ## Design rules
 

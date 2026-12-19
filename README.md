@@ -1,6 +1,6 @@
 # Google Docs Companion
 
-Browser extensions that turn a DOI or DOI link into a source in Google Docs' built-in **Tools → Citations** sidebar, using metadata from the public [Crossref API](https://api.crossref.org/).
+Browser extensions for Google Docs: turn a DOI or DOI link into a source in the built-in **Tools → Citations** sidebar using metadata from the public [Crossref API](https://api.crossref.org/), and insert generated lorem ipsum placeholder text at the cursor.
 
 ## Features
 
@@ -13,6 +13,9 @@ Browser extensions that turn a DOI or DOI link into a source in Google Docs' bui
   - corporation/organisation contributors;
   - style-specific DOI fields;
   - access dates and publication metadata.
+- Generates lorem ipsum placeholder text — paragraphs, sentences, or words —
+  and inserts it at the document cursor through the editor's own input
+  surface, with a clipboard fallback when direct insertion is blocked.
 - Offers an in-document DOI panel and a browser-action popup.
 - Can stop before saving so you can review the generated citation-source form.
 - No analytics, telemetry, remote code, or backend service.
@@ -24,7 +27,8 @@ packages/extensions/browsers/   # @google-docs-companion/browser
 ├── src/background/             # Crossref lookup runtime messages
 ├── src/content/                # in-page panel and popup message handling
 ├── src/features/crossref/      # DOI parsing, API client, Crossref normalization
-├── src/features/google-docs/   # citations-sidebar DOM automation
+├── src/features/google-docs/   # citations-sidebar DOM automation, text insertion
+├── src/features/lorem/         # lorem ipsum generator
 ├── src/popup/                  # browser-action popup logic
 ├── public/manifest/v2/         # Firefox/legacy MV2 manifest
 ├── public/manifest/v3/         # Chromium/modern Firefox MV3 manifest
