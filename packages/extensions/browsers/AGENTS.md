@@ -4,20 +4,23 @@ Scope: the `@google-docs-companion/browser` extension. It accepts a DOI or
 DOI URL, fetches Crossref metadata through the background context, and fills
 Google Docs' citations sidebar. Ships as two variants: MV3 (`dist/v3`,
 Chrome/Edge/Chromium and modern Firefox) and MV2 (`dist/v2`, Firefox/legacy).
+`make safari` additionally wraps the MV3 build as a Safari web extension for
+macOS 13+ (`safari/`, xcodegen project).
 
 ## Structure
 
-| Path                         | Holds                                                                 |
-| ---------------------------- | --------------------------------------------------------------------- |
-| `src/background/index.ts`    | Runtime listener for Crossref lookups                                 |
-| `src/content/index.ts`       | In-document DOI panel + add-citation message handling                 |
-| `src/popup/index.ts`         | Browser-action popup wiring                                           |
-| `src/features/crossref/`     | DOI extraction, API client, Crossref normalization, display summaries |
-| `src/features/google-docs/`  | DOM primitives, field mapping, citations-sidebar automation           |
-| `public/manifest/v2\|v3/`    | Per-variant manifests (keep metadata in sync)                         |
-| `public/icons/`              | PNG icons + `icon.svg` source                                         |
-| `vite.config.ts`, `Makefile` | Dual build + zip/xpi/crx packaging                                    |
-| `dist/`, `download/`         | Build output + packaged artifacts (gitignored)                        |
+| Path                         | Holds                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `src/background/index.ts`    | Runtime listener for Crossref lookups                                   |
+| `src/content/index.ts`       | In-document DOI panel + add-citation message handling                   |
+| `src/popup/index.ts`         | Browser-action popup wiring                                             |
+| `src/features/crossref/`     | DOI extraction, API client, Crossref normalization, display summaries   |
+| `src/features/google-docs/`  | DOM primitives, field mapping, citations-sidebar automation             |
+| `public/manifest/v2\|v3/`    | Per-variant manifests (keep metadata in sync)                           |
+| `public/icons/`              | PNG icons + `icon.svg` source                                           |
+| `vite.config.ts`, `Makefile` | Dual build + zip/xpi/crx packaging; `make safari` wraps MV3 for macOS   |
+| `safari/`                    | xcodegen project, host app + appex handler; `Resources/` synced from v3 |
+| `dist/`, `download/`         | Build output + packaged artifacts (gitignored)                          |
 
 ## Commands
 
@@ -29,7 +32,11 @@ pnpm run format      # prettier
 make build           # vite builds + assemble dist/v2 and dist/v3
 make lint            # web-ext lint both variants
 make package         # build + zip/xpi/crx artifacts in download/
+make safari          # macOS only: download/google-docs-companion-safari.zip
 ```
+
+`pnpm run test:coverage` enforces the 80% line/branch/function/statement
+thresholds configured in `vitest.config.mts` — CI runs it, not plain `test`.
 
 ## Conventions
 

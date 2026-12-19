@@ -27,6 +27,16 @@ order: 3
    use an unzipped folder loaded the same way after each restart, or wait for
    the signed store listing.
 
+## Safari — MV3 wrapped in a native app
+
+1. Download `google-docs-companion-safari.zip` and unzip it.
+2. Move `Google Docs Companion.app` to `/Applications` and open it once — the
+   app is ad-hoc signed, so right-click → **Open** and confirm the Gatekeeper
+   prompt the first time.
+3. Enable the extension in **Safari → Settings → Extensions**.
+4. Requires macOS 13 or later. The embedded extension is the same MV3 build as
+   the Chromium artifact.
+
 ## Verify it works
 
 Open any editable Google Doc. A small **Google Docs Companion** panel appears in

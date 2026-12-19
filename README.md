@@ -64,6 +64,7 @@ The build writes unpacked extensions to:
 
 - `packages/extensions/browsers/dist/v2` — Manifest V2, intended for Firefox/legacy browsers
 - `packages/extensions/browsers/dist/v3` — Manifest V3, intended for Chrome/Edge/Chromium and modern Firefox
+- `packages/extensions/browsers/safari` — Xcode project (xcodegen) wrapping the MV3 build as a Safari web extension; `make safari` produces `download/google-docs-companion-safari.zip` on macOS
 
 Create zip/xpi/crx artifacts with:
 

@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import type { FC } from 'react';
-import { PiBrowser, PiGoogleChromeLogo, PiTerminal } from 'react-icons/pi';
+import {
+  PiBrowser,
+  PiCompass,
+  PiGoogleChromeLogo,
+  PiTerminal,
+} from 'react-icons/pi';
 import { FaFirefox } from 'react-icons/fa';
 
 import DownloadsTemplate from '@/components/templates/DownloadsTemplate';
@@ -35,6 +40,14 @@ const EXTENSIONS: DownloadCell[] = [
     assets: [
       { label: '.xpi', href: `${RELEASES}/google-docs-companion-v2.xpi` },
       { label: '.zip', href: `${RELEASES}/google-docs-companion-v2.zip` },
+    ],
+  },
+  {
+    name: 'Safari',
+    icon: PiCompass,
+    desc: 'Safari on macOS 13+ — native app wrapping the Manifest V3 build. Enable in Safari → Settings → Extensions.',
+    assets: [
+      { label: '.zip', href: `${RELEASES}/google-docs-companion-safari.zip` },
     ],
   },
 ];

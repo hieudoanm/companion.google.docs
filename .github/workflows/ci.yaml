@@ -51,16 +51,16 @@ jobs:
         working-directory: packages/extensions/browsers
         run: pnpm format:check
 
-      - name: Test
+      - name: Test (coverage)
         working-directory: packages/extensions/browsers
-        run: pnpm test
+        run: pnpm test:coverage
 
   extension-build:
     name: Extension - Build
     needs: extension-quality
-    # ubuntu-latest images ship google-chrome, which the Makefile's crx step
-    # uses for --pack-extension.
-    runs-on: ubuntu-latest
+    # macOS is required for the Safari .appex packaging step (xcodebuild);
+    # the images also ship Google Chrome for the crx step.
+    runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -93,6 +93,12 @@ jobs:
       - name: Package extension artifacts
         working-directory: packages/extensions/browsers
         run: make zip xpi crx
+
+      # Requires macOS + Xcode — produces download/google-docs-companion-safari.zip
+      # (Google Docs Companion.app with the .appex in PlugIns, ad-hoc signed).
+      - name: Package Safari extension
+        working-directory: packages/extensions/browsers
+        run: make safari
 
       - name: Upload extension artifacts
         uses: actions/upload-artifact@v7.0.2
@@ -160,9 +166,9 @@ jobs:
         working-directory: packages/landing
         run: pnpm run lint
 
-      - name: Test landing
+      - name: Test landing (coverage)
         working-directory: packages/landing
-        run: pnpm run test
+        run: pnpm run test:coverage
 
       - name: Build landing (Next.js static export)
         working-directory: packages/landing

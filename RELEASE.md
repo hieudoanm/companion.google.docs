@@ -16,12 +16,13 @@ public Crossref API.
 
 ### Downloads
 
-| Browser          | File                           |
-| ---------------- | ------------------------------ |
-| Chrome / Edge    | `google-docs-companion-v3.zip` |
-| Firefox          | `google-docs-companion-v2.xpi` |
-| Legacy (MV2)     | `google-docs-companion-v2.zip` |
-| Chrome Web Store | `google-docs-companion-v3.crx` |
+| Browser          | File                              |
+| ---------------- | --------------------------------- |
+| Chrome / Edge    | `google-docs-companion-v3.zip`    |
+| Firefox          | `google-docs-companion-v2.xpi`    |
+| Legacy (MV2)     | `google-docs-companion-v2.zip`    |
+| Chrome Web Store | `google-docs-companion-v3.crx`    |
+| Safari (macOS)   | `google-docs-companion-safari.zip` |
 
 Or install straight from the repo:
 
@@ -35,6 +36,10 @@ curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.google.docs/mas
   `chrome://extensions`, enable Developer mode, and _Load unpacked_.
 - **Firefox** — open `about:debugging` → _This Firefox_ → _Load Temporary
   Add-on_ → pick `google-docs-companion-v2.xpi`.
+- **Safari** — unzip `google-docs-companion-safari.zip`, move
+  `Google Docs Companion.app` to `/Applications`, open it once, then enable
+  the extension in Safari → Settings → Extensions. Requires macOS 13+; the
+  app is ad-hoc signed, so right-click → Open the first time.
 
 ### Links
 

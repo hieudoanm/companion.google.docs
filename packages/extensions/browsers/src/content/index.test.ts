@@ -1,0 +1,364 @@
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+  type Mock,
+} from 'vitest';
+import type { CitationSource } from '../shared/types';
+
+const addCitationToGoogleDocs = vi.fn();
+
+vi.mock('../features/google-docs/automation', () => ({
+  addCitationToGoogleDocs: (...args: unknown[]) =>
+    addCitationToGoogleDocs(...args),
+}));
+
+const source: CitationSource = {
+  doi: '10.1000/xyz',
+  title: 'Content article',
+  authors: [{ given: 'Ada', family: 'Lovelace' }],
+  containerTitle: 'Nature',
+  year: '2024',
+  volume: '12',
+  crossrefType: 'journal-article',
+  sourceType: 'Journal article',
+  accessedBy: 'Website',
+};
+
+type Listener = (
+  message: unknown,
+  sender: unknown,
+  sendResponse: (response: unknown) => void
+) => boolean;
+
+let listener: Listener;
+let runtimeSend: Mock<
+  (message: unknown, callback: (response: unknown) => void) => void
+>;
+
+const importContent = async (): Promise<void> => {
+  vi.resetModules();
+  await import('./index');
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
+
+const host = (): HTMLElement =>
+  document.getElementById('google-docs-companion-host') as HTMLElement;
+
+const shadow = (): ShadowRoot => host().shadowRoot as ShadowRoot;
+
+const ui = () => {
+  const root = shadow();
+  return {
+    launcher: root.querySelector('.launcher') as HTMLButtonElement,
+    panel: root.querySelector('.panel') as HTMLElement,
+    close: root.querySelector('.close') as HTMLButtonElement,
+    form: root.querySelector('form') as HTMLFormElement,
+    input: root.querySelector('.doi') as HTMLInputElement,
+    style: root.querySelector('.style') as HTMLSelectElement,
+    review: root.querySelector('.review') as HTMLInputElement,
+    fetchButton: root.querySelector('.fetch') as HTMLButtonElement,
+    addButton: root.querySelector('.add') as HTMLButtonElement,
+    preview: root.querySelector('.preview') as HTMLElement,
+    previewTitle: root.querySelector('.preview-title') as HTMLElement,
+    previewAuthors: root.querySelector('.preview-authors') as HTMLElement,
+    previewMetadata: root.querySelector('.preview-metadata') as HTMLElement,
+    status: root.querySelector('.status') as HTMLElement,
+  };
+};
+
+beforeEach(() => {
+  addCitationToGoogleDocs.mockReset();
+  runtimeSend =
+    vi.fn<(message: unknown, callback: (response: unknown) => void) => void>();
+  vi.stubGlobal('chrome', {
+    runtime: {
+      sendMessage: (message: unknown, callback: (r: unknown) => void) =>
+        runtimeSend(message, callback),
+      lastError: undefined,
+      onMessage: {
+        addListener: vi.fn((candidate: Listener) => {
+          listener = candidate;
+        }),
+      },
+    },
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.innerHTML = '';
+});
+
+describe('content panel lifecycle', () => {
+  it('mounts exactly one host element with a shadow root', async () => {
+    await importContent();
+    expect(host()).not.toBeNull();
+    expect(shadow().querySelector('.launcher')).not.toBeNull();
+    expect(
+      document.querySelectorAll('#google-docs-companion-host')
+    ).toHaveLength(1);
+  });
+
+  it('opens the panel from the launcher and closes it again', async () => {
+    await importContent();
+    const { launcher, panel, close } = ui();
+    expect(panel.hidden).toBe(true);
+    launcher.click();
+    expect(panel.hidden).toBe(false);
+    expect(launcher.hidden).toBe(true);
+    close.click();
+    expect(panel.hidden).toBe(true);
+    expect(launcher.hidden).toBe(false);
+  });
+});
+
+describe('content lookup flow', () => {
+  it('fetches metadata and renders the preview', async () => {
+    runtimeSend.mockImplementation(
+      (_m: unknown, callback: (r: unknown) => void) =>
+        callback({ ok: true, source })
+    );
+    await importContent();
+    const { form, input, preview, previewTitle, previewAuthors, status } = ui();
+    input.value = '10.1000/xyz';
+    form.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() => expect(preview.hidden).toBe(false));
+    expect(previewTitle.textContent).toBe('Content article');
+    expect(previewAuthors.textContent).toBe('Ada Lovelace');
+    expect(status.textContent).toContain('Metadata ready');
+    expect(ui().addButton.disabled).toBe(false);
+  });
+
+  it('falls back to doi metadata text when the summary is empty', async () => {
+    runtimeSend.mockImplementation(
+      (_m: unknown, callback: (r: unknown) => void) =>
+        callback({
+          ok: true,
+          source: {
+            ...source,
+            containerTitle: undefined,
+            year: undefined,
+            volume: undefined,
+          },
+        })
+    );
+    await importContent();
+    const { form, input } = ui();
+    input.value = '10.1000/xyz';
+    form.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() => expect(ui().preview.hidden).toBe(false));
+    expect(ui().previewMetadata.textContent).toBe(
+      'Journal article · 10.1000/xyz'
+    );
+  });
+
+  it('shows lookup errors and hides the preview', async () => {
+    runtimeSend.mockImplementation(
+      (_m: unknown, callback: (r: unknown) => void) =>
+        callback({ ok: false, error: 'Crossref could not find DOI.' })
+    );
+    await importContent();
+    const { form, input, preview, status } = ui();
+    input.value = '10.1000/bad';
+    form.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() =>
+      expect(status.textContent).toBe('Crossref could not find DOI.')
+    );
+    expect(preview.hidden).toBe(true);
+    expect(status.classList.contains('error')).toBe(true);
+  });
+
+  it('handles a throwing message channel', async () => {
+    runtimeSend.mockImplementation(() => {
+      throw new Error('worker dead');
+    });
+    await importContent();
+    const { form, input, status } = ui();
+    input.value = '10.1000/xyz';
+    form.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() => expect(status.textContent).toBe('worker dead'));
+  });
+
+  it('resets state when the input changes', async () => {
+    runtimeSend.mockImplementation(
+      (_m: unknown, callback: (r: unknown) => void) =>
+        callback({ ok: true, source })
+    );
+    await importContent();
+    const { form, input, preview } = ui();
+    input.value = '10.1000/xyz';
+    form.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() => expect(preview.hidden).toBe(false));
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    expect(preview.hidden).toBe(true);
+    expect(ui().addButton.disabled).toBe(true);
+  });
+});
+
+describe('content add-citation flow', () => {
+  const fetchFirst = async (): Promise<void> => {
+    runtimeSend.mockImplementation(
+      (_m: unknown, callback: (r: unknown) => void) =>
+        callback({ ok: true, source })
+    );
+    await importContent();
+    const { form, input } = ui();
+    input.value = '10.1000/xyz';
+    form.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true })
+    );
+    await vi.waitFor(() => expect(ui().addButton.disabled).toBe(false));
+  };
+
+  it('runs the automation and reports success', async () => {
+    addCitationToGoogleDocs.mockResolvedValue({
+      message: 'Citation source added.',
+      warnings: [],
+    });
+    await fetchFirst();
+    ui().addButton.click();
+    await vi.waitFor(() =>
+      expect(ui().status.textContent).toContain('Citation source added.')
+    );
+    expect(addCitationToGoogleDocs).toHaveBeenCalledWith(
+      source,
+      expect.objectContaining({ style: 'current', reviewBeforeSave: false })
+    );
+    expect(ui().status.classList.contains('success')).toBe(true);
+  });
+
+  it('appends warnings to the success message', async () => {
+    addCitationToGoogleDocs.mockResolvedValue({
+      message: 'Review the form.',
+      warnings: ['The DOI field was not found.'],
+    });
+    await fetchFirst();
+    ui().addButton.click();
+    await vi.waitFor(() =>
+      expect(ui().status.textContent).toContain('Warnings:')
+    );
+    expect(ui().status.textContent).toContain('The DOI field was not found.');
+  });
+
+  it('reports automation failures but keeps the metadata visible', async () => {
+    addCitationToGoogleDocs.mockRejectedValue(
+      new Error('The citations sidebar did not open.')
+    );
+    await fetchFirst();
+    ui().addButton.click();
+    await vi.waitFor(() =>
+      expect(ui().status.textContent).toContain(
+        'The citations sidebar did not open.'
+      )
+    );
+    expect(ui().status.textContent).toContain('manual entry');
+    expect(ui().status.classList.contains('error')).toBe(true);
+  });
+
+  it('handles non-Error automation failures', async () => {
+    addCitationToGoogleDocs.mockRejectedValue('string failure');
+    await fetchFirst();
+    ui().addButton.click();
+    await vi.waitFor(() =>
+      expect(ui().status.textContent).toContain(
+        'Could not automate the Google Docs citations tool.'
+      )
+    );
+  });
+
+  it('does nothing without a fetched source', async () => {
+    await importContent();
+    ui().addButton.click();
+    expect(addCitationToGoogleDocs).not.toHaveBeenCalled();
+  });
+});
+
+describe('content runtime message listener', () => {
+  it('ignores unrelated messages', async () => {
+    await importContent();
+    const sendResponse = vi.fn();
+    expect(listener({ type: 'other' }, null, sendResponse)).toBe(false);
+  });
+
+  const citationMessage = () => ({
+    type: 'google-docs-companion:add-citation',
+    source,
+    style: 'APA',
+    reviewBeforeSave: true,
+  });
+
+  it('fills the panel and starts the automation', async () => {
+    addCitationToGoogleDocs.mockResolvedValue({
+      message: 'Citation source added.',
+      warnings: [],
+    });
+    await importContent();
+    const sendResponse = vi.fn();
+    expect(listener(citationMessage(), null, sendResponse)).toBe(true);
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
+    expect(sendResponse).toHaveBeenCalledWith({
+      ok: true,
+      message: 'Citation source added.',
+    });
+    expect(ui().panel.hidden).toBe(false);
+    expect(ui().input.value).toBe('10.1000/xyz');
+    expect(ui().style.value).toBe('APA');
+    expect(ui().review.checked).toBe(true);
+    expect(ui().preview.hidden).toBe(false);
+    expect(addCitationToGoogleDocs).toHaveBeenCalledWith(
+      source,
+      expect.objectContaining({ style: 'APA', reviewBeforeSave: true })
+    );
+  });
+
+  it('responds with the automation error', async () => {
+    addCitationToGoogleDocs.mockRejectedValue(new Error('no form'));
+    await importContent();
+    const sendResponse = vi.fn();
+    listener(citationMessage(), null, sendResponse);
+    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
+    expect(sendResponse).toHaveBeenCalledWith({
+      ok: false,
+      error: 'no form',
+    });
+  });
+
+  it('rejects concurrent fills', async () => {
+    let resolveFirst: ((value: unknown) => void) | undefined;
+    addCitationToGoogleDocs.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        })
+    );
+    await importContent();
+    const first = vi.fn();
+    listener(citationMessage(), null, first);
+    await vi.waitFor(() =>
+      expect(addCitationToGoogleDocs).toHaveBeenCalledTimes(1)
+    );
+    const second = vi.fn();
+    listener(citationMessage(), null, second);
+    await vi.waitFor(() => expect(second).toHaveBeenCalled());
+    expect(second).toHaveBeenCalledWith({
+      ok: false,
+      error: 'A citation is already being added. Wait for it to finish.',
+    });
+    resolveFirst?.({ message: 'done', warnings: [] });
+    await vi.waitFor(() => expect(first).toHaveBeenCalled());
+  });
+});

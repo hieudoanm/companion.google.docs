@@ -52,3 +52,36 @@ describe('doiUrl', () => {
     expect(doiUrl('10.1000/xyz 123')).toBe('https://doi.org/10.1000/xyz%20123');
   });
 });
+
+describe('cleanDoi edge cases', () => {
+  it('removes unbalanced trailing brackets but keeps balanced ones', () => {
+    expect(cleanDoi('10.1000/xyz(1)')).toBe('10.1000/xyz(1)');
+    expect(cleanDoi('10.1000/xyz(1))')).toBe('10.1000/xyz(1)');
+    expect(cleanDoi('10.1000/xyz[2]')).toBe('10.1000/xyz[2]');
+    expect(cleanDoi('10.1000/xyz[2]]')).toBe('10.1000/xyz[2]');
+  });
+
+  it('strips leading slashes and trailing quotes', () => {
+    expect(cleanDoi('/10.1000/xyz')).toBe('10.1000/xyz');
+    expect(cleanDoi('10.1000/xyz;"')).toBe('10.1000/xyz');
+    expect(cleanDoi("10.1000/xyz!'")).toBe('10.1000/xyz');
+  });
+});
+
+describe('extractDoi edge cases', () => {
+  it('handles invalid percent-encoding gracefully', () => {
+    expect(extractDoi('10.1000/%zz')).toBe('10.1000/%zz');
+  });
+
+  it('handles doi: prefix with a resolver host', () => {
+    expect(extractDoi('doi:https://doi.org/10.1000/abc')).toBe('10.1000/abc');
+  });
+
+  it('accepts www.doi.org URLs', () => {
+    expect(extractDoi('https://www.doi.org/10.1000/abc')).toBe('10.1000/abc');
+  });
+
+  it('returns null when cleaning removes the whole match', () => {
+    expect(extractDoi('10.1000/')).toBeNull();
+  });
+});
