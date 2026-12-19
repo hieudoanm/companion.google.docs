@@ -29,6 +29,18 @@ packages/extensions/browsers/   # @google-docs-companion/browser
 ├── public/manifest/v2/         # Firefox/legacy MV2 manifest
 ├── public/manifest/v3/         # Chromium/modern Firefox MV3 manifest
 └── Makefile                    # dist and package assembly
+packages/landing/               # @google-docs-companion/landing — Next.js static
+│                               #   site: product page, downloads, user docs
+├── src/app/                    # routes: /, /downloads, /docs/[[...slug]]
+├── src/components/molecules/   # shared byte-identical components
+└── docs/                       # user-facing documentation markdown
+assets/                         # canonical branding SVGs + generated PNGs
+├── branding/                   # logo/og/favicon sources
+├── demo/                       # animated terminal demo
+├── svg-to-png.sh               # svg → png regeneration
+└── sync-assets.sh              # branding → packages/landing/public/
+docs/                           # product/technical specification (00–12 + spec)
+scripts/install.sh              # install from the latest release artifacts
 scripts/install-local.sh        # build and unpack/copy a local install
 ```
 
@@ -60,6 +72,14 @@ pnpm extension:package
 ```
 
 Artifacts are written to `packages/extensions/browsers/download/`.
+
+## Install from a release
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/hieudoanm/companion.google.docs/master/scripts/install.sh | bash
+```
+
+The script downloads the latest release artifact, unpacks it, and prints the exact browser steps.
 
 ## Install locally
 

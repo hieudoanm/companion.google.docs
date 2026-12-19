@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#0A0A0A" stroke-opacity=".045"/>
+    </pattern>
+    <linearGradient id="ogLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a73e8"/>
+      <stop offset="100%" stop-color="#1557b0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1280" height="640" fill="#FAFAFA"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0A0A0A">
+    <text x="76" y="75" font-size="17" font-weight="700" letter-spacing="3">GOOGLE DOCS COMPANION</text>
+    <text x="1204" y="75" text-anchor="end" font-size="12" letter-spacing="2" fill="#737373">HIEUDOANM.GITHUB.IO</text>
+  </g>
+  <path d="M76 100H1204" stroke="#0A0A0A" stroke-opacity=".18"/>
+
+  <!-- Logo -->
+  <g transform="translate(76 150) scale(0.85)">
+    <rect x="14" y="14" width="392" height="392" rx="88" ry="88" fill="url(#ogLogoGrad)"/>
+    <g transform="translate(105 105) scale(0.8203125)" fill="#FFFFFF">
+      <path d="M100,56H40A16,16,0,0,0,24,72v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,100,56Zm0,80H40V72h60ZM216,56H156a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,216,56Zm0,80H156V72h60Z"/>
+    </g>
+  </g>
+
+  <!-- Main -->
+  <g font-family="Arial, Helvetica, sans-serif" fill="#0A0A0A">
+    <text x="490" y="190" font-size="16" letter-spacing="3" fill="#737373">COMPANION EXTENSION</text>
+    <text x="484" y="270" font-size="64" font-weight="700" letter-spacing="-3">companion.google.docs</text>
+    <text x="490" y="340" font-size="23" fill="#555555">Paste a DOI — get a complete</text>
+    <text x="490" y="376" font-size="23" fill="#555555">citation source in the Google</text>
+    <text x="490" y="412" font-size="23" fill="#555555">Docs citations tool, powered</text>
+    <text x="490" y="448" font-size="23" fill="#555555">by Crossref. MV2 + MV3 builds.</text>
+  </g>
+
+  <!-- Footer -->
+  <path d="M76 570H1204" stroke="#0A0A0A" stroke-opacity=".18"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#737373" letter-spacing="1.5">
+    <text x="76" y="598">TYPESCRIPT · CROSSREF · MV2/MV3 · MIT</text>
+    <text x="1204" y="598" text-anchor="end">HIEUDOANM.GITHUB.IO/COMPANION.GOOGLE.DOCS/</text>
+  </g>
+</svg>

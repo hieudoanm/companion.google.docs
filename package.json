@@ -17,7 +17,9 @@
     "format": "turbo run format",
     "format:check": "turbo run format:check",
     "extension:build": "pnpm --filter @google-docs-companion/browser build",
-    "extension:package": "pnpm --filter @google-docs-companion/browser package"
+    "extension:package": "pnpm --filter @google-docs-companion/browser package",
+    "dev": "turbo run dev",
+    "landing:build": "pnpm --filter @google-docs-companion/landing build"
   },
   "devDependencies": {
     "turbo": "2.11.17"

@@ -1,0 +1,21 @@
+import type { MetadataRoute } from 'next';
+
+export const dynamic = 'force-static';
+
+const SITE_URL = 'https://hieudoanm.github.io/companion.google.docs/';
+
+const sitemap = (): MetadataRoute.Sitemap => [
+  { url: `${SITE_URL}`, changeFrequency: 'weekly', priority: 1 },
+  {
+    url: `${SITE_URL}downloads/`,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  },
+  {
+    url: `${SITE_URL}docs/`,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  },
+];
+
+export default sitemap;

@@ -1,0 +1,7 @@
+# companion.google.docs
+
+> Google Docs Companion — a free, open-source browser extension (MIT) that fills the Google Docs citations tool from a DOI using Crossref metadata. Manifest V2 (Firefox) and V3 (Chromium) builds.
+
+- Repository: https://github.com/hieudoanm/companion.google.docs
+- Site: https://hieudoanm.github.io/companion.google.docs/
+- Downloads: https://hieudoanm.github.io/companion.google.docs/downloads/

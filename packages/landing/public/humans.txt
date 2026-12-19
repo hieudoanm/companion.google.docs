@@ -1,0 +1,4 @@
+/* TEAM */
+Project: companion.google.docs — Google Docs Companion
+Site: https://hieudoanm.github.io/companion.google.docs/
+Source: https://github.com/hieudoanm/companion.google.docs
