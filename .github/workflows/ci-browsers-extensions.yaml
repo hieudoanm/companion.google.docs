@@ -1,0 +1,109 @@
+name: CI / Browser Extensions
+
+permissions:
+  contents: read
+
+'on':
+  push:
+    branches:
+      - master
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: ci-browsers-extensions-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  extension-quality:
+    name: Extension - Quality
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        working-directory: packages/extensions/browsers
+        run: pnpm typecheck
+
+      - name: Lint
+        working-directory: packages/extensions/browsers
+        run: pnpm lint:check
+
+      - name: Format check
+        working-directory: packages/extensions/browsers
+        run: pnpm format:check
+
+      - name: Test (coverage)
+        working-directory: packages/extensions/browsers
+        run: pnpm test:coverage
+
+  extension-build:
+    name: Extension - Build
+    needs: extension-quality
+    # macOS is required for the Safari .appex packaging step (xcodebuild);
+    # the images also ship Google Chrome for the crx step.
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          version: 12.30.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build extension (MV2 + MV3)
+        working-directory: packages/extensions/browsers
+        run: make build
+
+      - name: Lint extension manifests
+        working-directory: packages/extensions/browsers
+        run: make lint
+
+      # dist/v2 + dist/v3 are already built — package them as
+      # download/google-docs-companion-v{2,3}.{zip,xpi,crx}.
+      - name: Package extension artifacts
+        working-directory: packages/extensions/browsers
+        run: make zip xpi crx
+
+      # Requires macOS + Xcode — produces download/google-docs-companion-safari.zip
+      # (Google Docs Companion.app with the .appex in PlugIns, ad-hoc signed).
+      - name: Package Safari extension
+        working-directory: packages/extensions/browsers
+        run: make safari
+
+      - name: Upload extension artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: browser-extension
+          path: packages/extensions/browsers/download
+          if-no-files-found: error
+          retention-days: 7
