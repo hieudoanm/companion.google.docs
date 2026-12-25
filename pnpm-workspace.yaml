@@ -2,3 +2,6 @@ packages:
   - packages/**
 
 minimumReleaseAge: 0
+
+overrides:
+  postcss-selector-parser: 7.2.1
