@@ -2,6 +2,11 @@
 
 Browser extensions for Google Docs: turn a DOI or DOI link into a source in the built-in **Tools → Citations** sidebar using metadata from the public [Crossref API](https://api.crossref.org/), and insert generated lorem ipsum placeholder text at the cursor.
 
+## Screenshots
+
+![Terminal install of the browser extension](assets/demo/png/terminal.png)
+
+
 ## Features
 
 - Accepts bare DOIs, `doi:` prefixes, and `https://doi.org/…` links.
