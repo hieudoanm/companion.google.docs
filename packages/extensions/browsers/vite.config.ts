@@ -1,37 +1,31 @@
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
-const ENTRY = process.env.ENTRY ?? 'ui';
+const ENTRY = process.env.ENTRY ?? 'content';
 const OUT = resolve(__dirname, '.build');
 
-const lib = (entry: string, name: string) => ({
-  build: {
-    outDir: resolve(OUT, ENTRY),
-    emptyOutDir: true,
-    publicDir: false,
-    lib: { entry: resolve(__dirname, entry), formats: ['iife' as const], name },
-    rollupOptions: { output: { entryFileNames: 'index.js' } },
-  },
-});
+const entries: Record<string, [string, string]> = {
+  content: ['src/content/index.ts', 'GoogleDocsCompanionContent'],
+  background: ['src/background/index.ts', 'GoogleDocsCompanionBackground'],
+};
 
 export default defineConfig(() => {
-  if (ENTRY === 'content') {
-    return lib('src/content/index.ts', 'GoogleDocsCompanionContent');
+  const selected = entries[ENTRY];
+  if (!selected) {
+    throw new Error(`Unknown extension entry: ${ENTRY}`);
   }
-  if (ENTRY === 'background') {
-    return lib('src/background/index.ts', 'GoogleDocsCompanionBackground');
-  }
+  const [entry, name] = selected;
   return {
-    base: './',
     build: {
-      outDir: resolve(OUT, 'ui'),
+      outDir: resolve(OUT, ENTRY),
       emptyOutDir: true,
       publicDir: false,
-      rollupOptions: {
-        input: {
-          popup: resolve(__dirname, 'popup.html'),
-        },
+      lib: {
+        entry: resolve(__dirname, entry),
+        formats: ['iife' as const],
+        name,
       },
+      rollupOptions: { output: { entryFileNames: 'index.js' } },
     },
   };
 });

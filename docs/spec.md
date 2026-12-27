@@ -10,8 +10,8 @@ retyping it is slow and error-prone.
 ## Behaviour
 
 - A content script runs on `docs.google.com` documents at `document_idle` and
-  mounts a small companion panel; the browser-action popup offers the same
-  input.
+  mounts a small floating companion widget containing the DOI and lorem
+  ipsum controls.
 - The user pastes a DOI in any shape — bare `10.xxxx/yyy`, `doi:` prefixed, or
   a `doi.org`/`dx.doi.org` URL — and submits.
 - The background worker parses and normalises the DOI, fetches

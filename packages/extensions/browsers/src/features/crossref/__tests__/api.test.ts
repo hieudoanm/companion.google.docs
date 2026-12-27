@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchCrossrefWork } from './api';
+import { fetchCrossrefWork } from '../api';
 
 const work = {
   type: ['journal-article'],

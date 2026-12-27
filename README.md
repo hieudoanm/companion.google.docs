@@ -21,7 +21,7 @@ Browser extensions for Google Docs: turn a DOI or DOI link into a source in the 
 - Generates lorem ipsum placeholder text — paragraphs, sentences, or words —
   and inserts it at the document cursor through the editor's own input
   surface, with a clipboard fallback when direct insertion is blocked.
-- Offers an in-document DOI panel and a browser-action popup.
+- Offers all controls in a floating in-document widget.
 - Can stop before saving so you can review the generated citation-source form.
 - No analytics, telemetry, remote code, or backend service.
 
@@ -30,11 +30,11 @@ Browser extensions for Google Docs: turn a DOI or DOI link into a source in the 
 ```text
 packages/extensions/browsers/   # @google-docs-companion/browser
 ├── src/background/             # Crossref lookup runtime messages
-├── src/content/                # in-page panel and popup message handling
+├── src/content/                # floating in-document widget and citation automation
 ├── src/features/crossref/      # DOI parsing, API client, Crossref normalization
+├── src/features/floating-widget/ # shadow-DOM floating widget shell
 ├── src/features/google-docs/   # citations-sidebar DOM automation, text insertion
 ├── src/features/lorem/         # lorem ipsum generator
-├── src/popup/                  # browser-action popup logic
 ├── public/manifest/v2/         # Firefox/legacy MV2 manifest
 ├── public/manifest/v3/         # Chromium/modern Firefox MV3 manifest
 └── Makefile                    # dist and package assembly
@@ -110,9 +110,8 @@ Then open `about:debugging#/runtime/this-firefox` and load the printed `.xpi` as
 ## Usage
 
 1. Open a Google Doc.
-2. Either:
-   - click the blue **DOI** button in the lower-right corner of the document; or
-   - open the **Google Docs Companion** browser-action popup.
+2. Click the blue **DOI** floating button in the lower-right corner of the
+   document to open **Google Docs Companion**.
 3. Paste a DOI such as `10.1038/nature12373` or a DOI URL.
 4. Click **Fetch metadata** and review the preview.
 5. Optionally choose a citation style and enable **Review the form before saving**.
@@ -129,4 +128,4 @@ The extension opens **Tools → Citations**, starts a new citation source, fills
 
 ## Privacy and permissions
 
-The extension only communicates with `api.crossref.org` for metadata lookup. It does not collect, store, or transmit browsing data. Host access to `docs.google.com` is required for the content script and citation-sidebar automation; `activeTab` lets the popup identify the current document tab.
+The extension only communicates with `api.crossref.org` for metadata lookup. It does not collect, store, or transmit browsing data. Host access to `docs.google.com` is required for the content script, floating widget, and citation-sidebar automation.

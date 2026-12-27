@@ -16,7 +16,7 @@ const work = {
 
 const importBackground = async (): Promise<void> => {
   vi.resetModules();
-  await import('./index');
+  await import('../index');
 };
 
 beforeEach(() => {

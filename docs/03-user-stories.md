@@ -40,7 +40,7 @@ and the organisation-name field.
 **I want** a clear error,
 **so that** I know nothing was added.
 
-Acceptance: the panel/popup shows the failure; the citations sidebar is not
+Acceptance: the floating widget shows the failure; the citations sidebar is not
 left half-filled.
 
 ## US5 — Install

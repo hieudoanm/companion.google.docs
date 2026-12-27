@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { findInputsByLabels, normalizeFieldLabel } from './dom';
+import { findInputsByLabels, normalizeFieldLabel } from '../dom';
 
 const rectList = (): DOMRectList =>
   [
@@ -84,7 +84,7 @@ describe('findInputsByLabels', () => {
 
 describe('normalizeUiText — additional coverage', () => {
   it('collapses whitespace, trims, and lowercases', async () => {
-    const { normalizeUiText } = await import('./dom');
+    const { normalizeUiText } = await import('../dom');
     expect(normalizeUiText('  Journal   Name ')).toBe('journal name');
     expect(normalizeUiText(null)).toBe('');
     expect(normalizeUiText(undefined)).toBe('');
@@ -97,7 +97,7 @@ describe('normalizeUiText — additional coverage', () => {
 
 describe('isElementVisible', () => {
   it('treats elements with client rects as visible', async () => {
-    const { isElementVisible } = await import('./dom');
+    const { isElementVisible } = await import('../dom');
     document.body.innerHTML = '<div id="x">hi</div>';
     expect(isElementVisible(document.getElementById('x') as Element)).toBe(
       true
@@ -105,7 +105,7 @@ describe('isElementVisible', () => {
   });
 
   it('treats aria-hidden subtrees as hidden', async () => {
-    const { isElementVisible } = await import('./dom');
+    const { isElementVisible } = await import('../dom');
     document.body.innerHTML = '<div id="x" aria-hidden="true">hi</div>';
     expect(isElementVisible(document.getElementById('x') as Element)).toBe(
       false
@@ -113,7 +113,7 @@ describe('isElementVisible', () => {
   });
 
   it('treats display:none as hidden', async () => {
-    const { isElementVisible } = await import('./dom');
+    const { isElementVisible } = await import('../dom');
     document.body.innerHTML = '<div id="x" style="display:none">hi</div>';
     expect(isElementVisible(document.getElementById('x') as Element)).toBe(
       false
@@ -121,7 +121,7 @@ describe('isElementVisible', () => {
   });
 
   it('treats visibility:hidden as hidden', async () => {
-    const { isElementVisible } = await import('./dom');
+    const { isElementVisible } = await import('../dom');
     document.body.innerHTML = '<div id="x" style="visibility:hidden">hi</div>';
     expect(isElementVisible(document.getElementById('x') as Element)).toBe(
       false
@@ -129,7 +129,7 @@ describe('isElementVisible', () => {
   });
 
   it('treats elements without client rects as hidden', async () => {
-    const { isElementVisible } = await import('./dom');
+    const { isElementVisible } = await import('../dom');
     Object.defineProperty(HTMLElement.prototype, 'getClientRects', {
       configurable: true,
       value: () => [] as unknown as DOMRectList,
@@ -143,7 +143,7 @@ describe('isElementVisible', () => {
 
 describe('waitFor', () => {
   it('resolves as soon as the probe returns a value', async () => {
-    const { waitFor } = await import('./dom');
+    const { waitFor } = await import('../dom');
     let attempts = 0;
     const value = await waitFor(
       () => {
@@ -158,7 +158,7 @@ describe('waitFor', () => {
   });
 
   it('resolves for undefined-then-value probes', async () => {
-    const { waitFor } = await import('./dom');
+    const { waitFor } = await import('../dom');
     let first = true;
     const value = await waitFor(
       () => {
@@ -175,7 +175,7 @@ describe('waitFor', () => {
   });
 
   it('times out with a descriptive error', async () => {
-    const { waitFor } = await import('./dom');
+    const { waitFor } = await import('../dom');
     await expect(
       waitFor(() => null, 30, 5, 'the citations menu')
     ).rejects.toThrow('Timed out waiting for the citations menu.');
@@ -184,7 +184,7 @@ describe('waitFor', () => {
 
 describe('clickElement', () => {
   it('emits mousedown/mouseup/click with pointer coordinates', async () => {
-    const { clickElement } = await import('./dom');
+    const { clickElement } = await import('../dom');
     document.body.innerHTML = '<button id="b"><span>inner</span></button>';
     const button = document.getElementById('b') as HTMLElement;
     Object.defineProperty(HTMLElement.prototype, 'getBoundingClientRect', {
@@ -227,7 +227,7 @@ describe('findClickableByText', () => {
   });
 
   it('prefers interactive elements with exact text', async () => {
-    const { findClickableByText } = await import('./dom');
+    const { findClickableByText } = await import('../dom');
     document.body.innerHTML = `
       <div><button id="target">Tools</button></div>
       <div><span>Tools</span></div>`;
@@ -236,7 +236,7 @@ describe('findClickableByText', () => {
   });
 
   it('supports prefix and contains matching', async () => {
-    const { findClickableByText } = await import('./dom');
+    const { findClickableByText } = await import('../dom');
     document.body.innerHTML = `<button id="a">Citations and more</button>`;
     expect(findClickableByText(document.body, 'Citations', 'prefix')?.id).toBe(
       'a'
@@ -246,7 +246,7 @@ describe('findClickableByText', () => {
   });
 
   it('lifts text nodes to their interactive ancestor', async () => {
-    const { findClickableByText } = await import('./dom');
+    const { findClickableByText } = await import('../dom');
     document.body.innerHTML = `<li role="menuitem" id="m"><span class="x">Citations</span></li>`;
     const span = document.querySelector('.x') as HTMLElement;
     Object.defineProperty(HTMLElement.prototype, 'getClientRects', {
@@ -259,7 +259,7 @@ describe('findClickableByText', () => {
   });
 
   it('falls back to plain text candidates', async () => {
-    const { findClickableByText } = await import('./dom');
+    const { findClickableByText } = await import('../dom');
     document.body.innerHTML = `<div id="plain">Just text here</div>`;
     expect(findClickableByText(document.body, 'Just text here')?.id).toBe(
       'plain'
@@ -267,7 +267,7 @@ describe('findClickableByText', () => {
   });
 
   it('returns null when nothing matches', async () => {
-    const { findClickableByText } = await import('./dom');
+    const { findClickableByText } = await import('../dom');
     document.body.innerHTML = '<div>unrelated</div>';
     expect(findClickableByText(document.body, 'Nope')).toBeNull();
   });
@@ -282,13 +282,13 @@ describe('findLabeledCombobox', () => {
   });
 
   it('finds comboboxes by direct aria-label', async () => {
-    const { findLabeledCombobox } = await import('./dom');
+    const { findLabeledCombobox } = await import('../dom');
     document.body.innerHTML = `<div role="combobox" id="c" aria-label="Citation style"></div>`;
     expect(findLabeledCombobox(document.body, 'Citation style')?.id).toBe('c');
   });
 
   it('finds comboboxes by their labelled-component wrapper', async () => {
-    const { findLabeledCombobox } = await import('./dom');
+    const { findLabeledCombobox } = await import('../dom');
     document.body.innerHTML = `
       <div class="appsDocsUiMaterialWizCommonLabelledcomponentsLabelledComponent">
         <div class="appsDocsUiMaterialWizCommonLabelledcomponentsComponentLabel">Source type</div>
@@ -298,7 +298,7 @@ describe('findLabeledCombobox', () => {
   });
 
   it('returns null when no combobox matches', async () => {
-    const { findLabeledCombobox } = await import('./dom');
+    const { findLabeledCombobox } = await import('../dom');
     document.body.innerHTML = `<div role="combobox" aria-label="Other"></div>`;
     expect(findLabeledCombobox(document.body, 'Citation style')).toBeNull();
     expect(findLabeledCombobox(document.body, 'anything')).toBeNull();
@@ -307,7 +307,7 @@ describe('findLabeledCombobox', () => {
 
 describe('fillInput', () => {
   it('sets the value through the prototype setter and fires events', async () => {
-    const { fillInput } = await import('./dom');
+    const { fillInput } = await import('../dom');
     document.body.innerHTML = '<input id="i" />';
     const input = document.getElementById('i') as HTMLInputElement;
     const seen: string[] = [];
@@ -319,7 +319,7 @@ describe('fillInput', () => {
   });
 
   it('fills textareas', async () => {
-    const { fillInput } = await import('./dom');
+    const { fillInput } = await import('../dom');
     document.body.innerHTML = '<textarea id="t"></textarea>';
     const area = document.getElementById('t') as HTMLTextAreaElement;
     fillInput(area, 'multiline');
@@ -370,7 +370,7 @@ describe('findInputsByLabels — additional coverage', () => {
 
 describe('firstInputByLabels', () => {
   it('returns the first match or null', async () => {
-    const { firstInputByLabels } = await import('./dom');
+    const { firstInputByLabels } = await import('../dom');
     Object.defineProperty(HTMLElement.prototype, 'getClientRects', {
       configurable: true,
       value: rectList,

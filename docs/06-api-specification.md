@@ -16,25 +16,23 @@ bulk-harvest.
 
 ## WebExtension APIs
 
-| API                    | Use                                            |
-| ---------------------- | ---------------------------------------------- |
-| `runtime.sendMessage`  | popup/panel → background: resolve + fill a DOI |
-| `tabs` (MV3 host perm) | background → content script delivery           |
-| `storage.sync`         | last-used citation style                       |
+| API                   | Use                                                |
+| --------------------- | -------------------------------------------------- |
+| `runtime.sendMessage` | floating widget → background: resolve DOI metadata |
 
 ## Message contract
 
 ```ts
-// popup/panel → background
-{ type: 'crossref:resolve', doi: string, style: 'mla' | 'apa' | 'chicago' }
+// content script floating widget → background
+{ type: 'google-docs-companion:fetch-doi', input: string }
 
-// background → caller
-{ ok: true,  citation: CitationModel }     // then content-script fill starts
-{ ok: false, error: string }               // unresolvable DOI / network error
+// background → content script
+{ ok: true, source: CitationSource }
+{ ok: false, error: string }
 ```
 
-The background→content leg reuses the resolved `CitationModel`; the content
-script returns fill progress/errors over the same channel.
+After the metadata response returns, the same content-script context automates
+the citations sidebar locally and reports progress in the floating widget.
 
 ## Host permissions
 

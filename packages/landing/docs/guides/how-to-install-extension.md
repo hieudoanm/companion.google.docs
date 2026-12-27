@@ -13,7 +13,8 @@ order: 3
 2. Unzip it into a permanent folder (the browser keeps loading it from there).
 3. Open `chrome://extensions`, enable **Developer mode**, and choose **Load
    unpacked**.
-4. Select the unzipped folder. The extension icon appears in the toolbar.
+4. Select the unzipped folder. **Google Docs Companion** appears in the
+   extensions list.
 
 > The `.crx` artifact is provided for completeness, but current Chrome versions
 > only install CRX files from the Web Store — prefer the unpacked `.zip` flow.
@@ -39,7 +40,7 @@ order: 3
 
 ## Verify it works
 
-Open any editable Google Doc. A small **Google Docs Companion** panel appears in
-the document corner. Paste a DOI and submit — the citations sidebar should open
-with the form filled in. If it doesn't, see
+Open any editable Google Doc and click the blue **DOI** floating button in the
+document corner. Paste a DOI in the widget and submit — the citations sidebar
+should open with the form filled in. If it doesn't, see
 [troubleshooting](troubleshooting.md).

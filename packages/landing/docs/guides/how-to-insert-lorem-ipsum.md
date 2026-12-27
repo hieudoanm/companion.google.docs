@@ -12,8 +12,8 @@ templates, and typography checks.
 ## Step by step
 
 1. Click into the Google Doc where the placeholder text should appear.
-2. Open the in-page **Google Docs Companion** panel (the blue DOI button in the
-   corner) or the browser-action popup.
+2. Open the in-page **Google Docs Companion** widget (the blue DOI button in the
+   corner).
 3. Pick an amount and unit — **paragraphs**, **sentences**, or **words** (1–50).
 4. Keep **Start with “Lorem ipsum…”** checked for the canonical opening, or
    uncheck it to start anywhere in the vocabulary.

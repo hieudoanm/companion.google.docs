@@ -2,7 +2,7 @@
 
 ## F1 — DOI input
 
-The in-document panel and the toolbar popup accept a DOI in any common shape:
+The floating in-document widget accepts a DOI in any common shape:
 `10.1038/s41586-020-2649-2`, `doi:10.1038/…`, `https://doi.org/10.1038/…`.
 Whitespace and trailing punctuation copied from reference lists are tolerated.
 

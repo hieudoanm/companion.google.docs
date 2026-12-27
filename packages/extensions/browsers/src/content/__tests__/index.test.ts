@@ -7,11 +7,11 @@ import {
   vi,
   type Mock,
 } from 'vitest';
-import type { CitationSource } from '../shared/types';
+import type { CitationSource } from '../../shared/types';
 
 const addCitationToGoogleDocs = vi.fn();
 
-vi.mock('../features/google-docs/automation', () => ({
+vi.mock('../../features/google-docs/automation', () => ({
   addCitationToGoogleDocs: (...args: unknown[]) =>
     addCitationToGoogleDocs(...args),
 }));
@@ -19,7 +19,7 @@ vi.mock('../features/google-docs/automation', () => ({
 const insertTextIntoGoogleDocs = vi.fn();
 const copyToClipboard = vi.fn();
 
-vi.mock('../features/google-docs/insert', () => ({
+vi.mock('../../features/google-docs/insert', () => ({
   insertTextIntoGoogleDocs: (...args: unknown[]) =>
     insertTextIntoGoogleDocs(...args),
   copyToClipboard: (...args: unknown[]) => copyToClipboard(...args),
@@ -37,20 +37,13 @@ const source: CitationSource = {
   accessedBy: 'Website',
 };
 
-type Listener = (
-  message: unknown,
-  sender: unknown,
-  sendResponse: (response: unknown) => void
-) => boolean;
-
-let listener: Listener;
 let runtimeSend: Mock<
   (message: unknown, callback: (response: unknown) => void) => void
 >;
 
 const importContent = async (): Promise<void> => {
   vi.resetModules();
-  await import('./index');
+  await import('../index');
   await new Promise((resolve) => setTimeout(resolve, 0));
 };
 
@@ -94,11 +87,6 @@ beforeEach(() => {
       sendMessage: (message: unknown, callback: (r: unknown) => void) =>
         runtimeSend(message, callback),
       lastError: undefined,
-      onMessage: {
-        addListener: vi.fn((candidate: Listener) => {
-          listener = candidate;
-        }),
-      },
     },
   });
 });
@@ -113,6 +101,9 @@ describe('content panel lifecycle', () => {
     await importContent();
     expect(host()).not.toBeNull();
     expect(shadow().querySelector('.launcher')).not.toBeNull();
+    expect(shadow().querySelector('.title')?.textContent).toBe(
+      'Google Docs Companion'
+    );
     expect(
       document.querySelectorAll('#google-docs-companion-host')
     ).toHaveLength(1);
@@ -302,82 +293,6 @@ describe('content add-citation flow', () => {
   });
 });
 
-describe('content runtime message listener', () => {
-  it('ignores unrelated messages', async () => {
-    await importContent();
-    const sendResponse = vi.fn();
-    expect(listener({ type: 'other' }, null, sendResponse)).toBe(false);
-  });
-
-  const citationMessage = () => ({
-    type: 'google-docs-companion:add-citation',
-    source,
-    style: 'APA',
-    reviewBeforeSave: true,
-  });
-
-  it('fills the panel and starts the automation', async () => {
-    addCitationToGoogleDocs.mockResolvedValue({
-      message: 'Citation source added.',
-      warnings: [],
-    });
-    await importContent();
-    const sendResponse = vi.fn();
-    expect(listener(citationMessage(), null, sendResponse)).toBe(true);
-    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
-    expect(sendResponse).toHaveBeenCalledWith({
-      ok: true,
-      message: 'Citation source added.',
-    });
-    expect(ui().panel.hidden).toBe(false);
-    expect(ui().input.value).toBe('10.1000/xyz');
-    expect(ui().style.value).toBe('APA');
-    expect(ui().review.checked).toBe(true);
-    expect(ui().preview.hidden).toBe(false);
-    expect(addCitationToGoogleDocs).toHaveBeenCalledWith(
-      source,
-      expect.objectContaining({ style: 'APA', reviewBeforeSave: true })
-    );
-  });
-
-  it('responds with the automation error', async () => {
-    addCitationToGoogleDocs.mockRejectedValue(new Error('no form'));
-    await importContent();
-    const sendResponse = vi.fn();
-    listener(citationMessage(), null, sendResponse);
-    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
-    expect(sendResponse).toHaveBeenCalledWith({
-      ok: false,
-      error: 'no form',
-    });
-  });
-
-  it('rejects concurrent fills', async () => {
-    let resolveFirst: ((value: unknown) => void) | undefined;
-    addCitationToGoogleDocs.mockImplementation(
-      () =>
-        new Promise((resolve) => {
-          resolveFirst = resolve;
-        })
-    );
-    await importContent();
-    const first = vi.fn();
-    listener(citationMessage(), null, first);
-    await vi.waitFor(() =>
-      expect(addCitationToGoogleDocs).toHaveBeenCalledTimes(1)
-    );
-    const second = vi.fn();
-    listener(citationMessage(), null, second);
-    await vi.waitFor(() => expect(second).toHaveBeenCalled());
-    expect(second).toHaveBeenCalledWith({
-      ok: false,
-      error: 'A citation is already being added. Wait for it to finish.',
-    });
-    resolveFirst?.({ message: 'done', warnings: [] });
-    await vi.waitFor(() => expect(first).toHaveBeenCalled());
-  });
-});
-
 describe('content lorem ipsum panel', () => {
   it('renders the lorem controls with defaults', async () => {
     await importContent();
@@ -443,62 +358,5 @@ describe('content lorem ipsum panel', () => {
     await vi.waitFor(() => expect(insertTextIntoGoogleDocs).toHaveBeenCalled());
     const inserted = insertTextIntoGoogleDocs.mock.calls[0]?.[0] as string;
     expect(inserted.split('\n\n')).toHaveLength(2);
-  });
-});
-
-describe('content insert-lorem message', () => {
-  const loremMessage = () => ({
-    type: 'google-docs-companion:insert-lorem',
-    unit: 'sentences',
-    count: 5,
-    startWithLorem: false,
-  });
-
-  it('handles insert-lorem messages and responds with the result', async () => {
-    insertTextIntoGoogleDocs.mockReturnValue({ ok: true });
-    await importContent();
-    const sendResponse = vi.fn();
-    expect(listener(loremMessage(), null, sendResponse)).toBe(true);
-    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
-    expect(sendResponse).toHaveBeenCalledWith({
-      ok: true,
-      message: 'Inserted 5 sentences of lorem ipsum at the cursor.',
-    });
-    const inserted = insertTextIntoGoogleDocs.mock.calls[0]?.[0] as string;
-    const sentences = inserted.split('.').filter((s) => s.trim().length > 0);
-    expect(sentences).toHaveLength(5);
-    expect(inserted.startsWith('Lorem ipsum')).toBe(false);
-  });
-
-  it('responds with the insertion error', async () => {
-    insertTextIntoGoogleDocs.mockReturnValue({
-      ok: false,
-      error: 'blocked',
-    });
-    copyToClipboard.mockResolvedValue(false);
-    await importContent();
-    const sendResponse = vi.fn();
-    listener(loremMessage(), null, sendResponse);
-    await vi.waitFor(() => expect(sendResponse).toHaveBeenCalled());
-    expect(sendResponse).toHaveBeenCalledWith({ ok: false, error: 'blocked' });
-  });
-
-  it('rejects malformed lorem messages', async () => {
-    await importContent();
-    const sendResponse = vi.fn();
-    expect(
-      listener(
-        { type: 'google-docs-companion:insert-lorem', unit: 'books', count: 3 },
-        null,
-        sendResponse
-      )
-    ).toBe(false);
-    expect(
-      listener(
-        { type: 'google-docs-companion:insert-lorem', unit: 'words' },
-        null,
-        sendResponse
-      )
-    ).toBe(false);
   });
 });

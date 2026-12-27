@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeCrossrefWork } from './normalize';
+import { normalizeCrossrefWork } from '../normalize';
 
 describe('normalizeCrossrefWork', () => {
   it('normalizes a journal article', () => {

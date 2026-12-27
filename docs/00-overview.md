@@ -12,6 +12,6 @@ Product vision and scope for `companion.google.docs` (Google Docs Companion).
 - **Surfaces:** `packages/extensions/browsers` (`@google-docs-companion/browser`,
   dual MV2/MV3 Vite build), `packages/landing` (static Next.js site),
   `assets/` branding, `scripts/install*.sh`.
-- **Scope boundary:** dependency-free runtime — content script and popup use
+- **Scope boundary:** dependency-free runtime — the content script uses
   only Web Extension APIs; no remote code, analytics, or telemetry. The only
   network call is the Crossref metadata lookup.

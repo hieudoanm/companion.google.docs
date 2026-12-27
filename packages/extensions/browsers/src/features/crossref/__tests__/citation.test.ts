@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CitationSource } from '../../shared/types';
-import { authorsSummary, contributorName, metadataSummary } from './citation';
+import type { CitationSource } from '../../../shared/types';
+import { authorsSummary, contributorName, metadataSummary } from '../citation';
 
 const base: CitationSource = {
   doi: '10.1000/test',

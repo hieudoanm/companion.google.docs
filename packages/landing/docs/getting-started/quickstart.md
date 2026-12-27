@@ -19,8 +19,8 @@ Firefox and manual installs.
 ## Cite your first DOI
 
 1. Open any Google Doc you can edit.
-2. Click the extension's **Google Docs Companion** panel inside the document (or
-   the toolbar popup).
+2. Click the blue **DOI** floating button inside the document to open the
+   **Google Docs Companion** widget.
 3. Paste a DOI — for example `10.1038/s41586-020-2649-2` — and press the button.
 4. The extension fetches the metadata from Crossref, opens **Tools →
    Citations**, and fills the _Add citation source_ form.

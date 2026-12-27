@@ -33,7 +33,7 @@ pnpm extension:package
 
 ## Conventions
 
-- Runtime code stays dependency-free; content scripts and popup use only Web
+- Runtime code stays dependency-free; the content script uses only Web
   Extension APIs. No analytics, telemetry, remote code, or backend.
 - Crossref access belongs in `src/features/crossref/`; Google Docs DOM access
   belongs in `src/features/google-docs/`.

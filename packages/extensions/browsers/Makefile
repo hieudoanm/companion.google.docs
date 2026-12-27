@@ -16,18 +16,13 @@ build: typecheck
 	pnpm exec rimraf $(BUILD) $(V2) $(V3)
 	ENTRY=content pnpm exec vite build
 	ENTRY=background pnpm exec vite build
-	pnpm exec vite build
 	mkdir -p $(V3) $(V2)
 	cp $(BUILD)/content/index.js $(V3)/content.js
 	cp $(BUILD)/background/index.js $(V3)/background.js
-	cp $(BUILD)/ui/popup.html $(V3)/
-	cp -R $(BUILD)/ui/assets $(V3)/
 	cp public/manifest/v3/manifest.json $(V3)/manifest.json
 	cp -R public/icons $(V3)/
 	cp $(BUILD)/content/index.js $(V2)/content.js
 	cp $(BUILD)/background/index.js $(V2)/background.js
-	cp $(BUILD)/ui/popup.html $(V2)/
-	cp -R $(BUILD)/ui/assets $(V2)/
 	cp public/manifest/v2/manifest.json $(V2)/manifest.json
 	cp -R public/icons $(V2)/
 
@@ -85,7 +80,7 @@ typecheck:
 	pnpm exec tsc -p tsconfig.json --noEmit
 
 test:
-	pnpm exec vitest run
+	pnpm exec vitest run --coverage
 
 clean:
 	pnpm exec rimraf $(BUILD) $(V2) $(V3) $(ARTIFACTS)

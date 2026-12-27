@@ -9,7 +9,7 @@
     "build": "make build",
     "package": "make package",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "lint": "eslint . --fix",
     "lint:check": "eslint .",
     "format": "prettier --cache --write .",

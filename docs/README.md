@@ -19,7 +19,7 @@ Delivery roadmap
 | 04  | [`04-architecture.md`](04-architecture.md)               | Extension structure, DOI-to-citation pipeline     |
 | 05  | [`05-data-model.md`](05-data-model.md)                   | DOI parsing, Crossref work, citation model        |
 | 06  | [`06-api-specification.md`](06-api-specification.md)     | Crossref API, WebExtension APIs, message contract |
-| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Panel/popup UX, branding                          |
+| 07  | [`07-ui-ux-design.md`](07-ui-ux-design.md)               | Floating widget UX, branding                      |
 | 08  | [`08-tech-stack.md`](08-tech-stack.md)                   | Allowed technologies and dependency policy        |
 | 09  | [`09-testing-strategy.md`](09-testing-strategy.md)       | Test layers, fixtures, acceptance criteria        |
 | 10  | [`10-implementation-plan.md`](10-implementation-plan.md) | Phased delivery plan                              |
@@ -82,7 +82,7 @@ See [`04-architecture.md`](04-architecture.md).
 
 ## 8. Current implementation status
 
-Extension implemented: DOI input panel + popup, Crossref client with
+Extension implemented: DOI input floating widget, Crossref client with
 normalisation, GM3/Wiz citations-sidebar automation validated live against
 Google Docs for MLA, APA, and Chicago forms. Landing site, branding, and
 documentation complete.

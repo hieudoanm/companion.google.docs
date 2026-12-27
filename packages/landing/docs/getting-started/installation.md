@@ -47,7 +47,7 @@ small native host app that embeds the MV3 build as a Safari web extension:
 3. Enable the extension in **Safari → Settings → Extensions**.
 
 The extension then works exactly like the Chromium build — the same content
-script, popup, and Crossref lookup run inside Safari.
+script, floating widget, and Crossref lookup run inside Safari.
 
 ## Permissions
 

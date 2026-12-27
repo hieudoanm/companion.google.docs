@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanDoi, doiUrl, extractDoi } from './doi';
+import { cleanDoi, doiUrl, extractDoi } from '../doi';
 
 describe('extractDoi', () => {
   it('accepts a bare DOI', () => {

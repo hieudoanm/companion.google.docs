@@ -9,24 +9,24 @@ macOS 13+ (`safari/`, xcodegen project).
 
 ## Structure
 
-| Path                         | Holds                                                                   |
-| ---------------------------- | ----------------------------------------------------------------------- |
-| `src/background/index.ts`    | Runtime listener for Crossref lookups                                   |
-| `src/content/index.ts`       | In-document DOI panel + add-citation message handling                   |
-| `src/popup/index.ts`         | Browser-action popup wiring                                             |
-| `src/features/crossref/`     | DOI extraction, API client, Crossref normalization, display summaries   |
-| `src/features/google-docs/`  | DOM primitives, field mapping, citations-sidebar automation             |
-| `public/manifest/v2\|v3/`    | Per-variant manifests (keep metadata in sync)                           |
-| `public/icons/`              | PNG icons + `icon.svg` source                                           |
-| `vite.config.ts`, `Makefile` | Dual build + zip/xpi/crx packaging; `make safari` wraps MV3 for macOS   |
-| `safari/`                    | xcodegen project, host app + appex handler; `Resources/` synced from v3 |
-| `dist/`, `download/`         | Build output + packaged artifacts (gitignored)                          |
+| Path                            | Holds                                                                   |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| `src/background/index.ts`       | Runtime listener for Crossref lookups                                   |
+| `src/content/index.ts`          | Floating in-document DOI/lorem widget + citation automation             |
+| `src/features/crossref/`        | DOI extraction, API client, Crossref normalization, display summaries   |
+| `src/features/floating-widget/` | Shadow DOM floating widget shell and controls                           |
+| `src/features/google-docs/`     | DOM primitives, field mapping, citations-sidebar automation             |
+| `public/manifest/v2\|v3/`       | Per-variant manifests (keep metadata in sync)                           |
+| `public/icons/`                 | PNG icons + `icon.svg` source                                           |
+| `vite.config.ts`, `Makefile`    | Dual build + zip/xpi/crx packaging; `make safari` wraps MV3 for macOS   |
+| `safari/`                       | xcodegen project, host app + appex handler; `Resources/` synced from v3 |
+| `dist/`, `download/`            | Build output + packaged artifacts (gitignored)                          |
 
 ## Commands
 
 ```bash
 pnpm run typecheck   # tsc --noEmit
-pnpm run test        # vitest (jsdom)
+pnpm run test        # vitest + v8 coverage (jsdom; 80% thresholds)
 pnpm run lint:check  # eslint
 pnpm run format      # prettier
 make build           # vite builds + assemble dist/v2 and dist/v3
@@ -35,13 +35,15 @@ make package         # build + zip/xpi/crx artifacts in download/
 make safari          # macOS only: download/google-docs-companion-safari.zip
 ```
 
-`pnpm run test:coverage` enforces the 80% line/branch/function/statement
-thresholds configured in `vitest.config.mts` — CI runs it, not plain `test`.
+`pnpm run test` and `pnpm run test:coverage` both enforce the 80%
+line/branch/function/statement thresholds configured in `vitest.config.mts`.
 
 ## Conventions
 
 - Strict TypeScript, no runtime dependencies, no remote code, analytics, or
   telemetry.
+- Tests live in a `__tests__/` directory beside the unit they cover (for
+  example `src/features/crossref/__tests__/doi.test.ts`).
 - `features/crossref/doi.ts` is the only DOI parsing/canonicalization logic;
   `normalize.ts` owns Crossref-to-Google source mapping.
 - Text insertion goes through `features/google-docs/insert.ts`: focus the

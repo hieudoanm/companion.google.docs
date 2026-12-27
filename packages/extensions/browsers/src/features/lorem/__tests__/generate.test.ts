@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { clampCount, generateLorem, MAX_COUNT } from './generate';
+import { clampCount, generateLorem, MAX_COUNT } from '../generate';
 
 // Deterministic random source cycling through a fixed sequence.
 const seeded = (values: number[]): (() => number) => {

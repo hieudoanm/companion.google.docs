@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { CitationSource } from '../../shared/types';
-import { addCitationToGoogleDocs } from './automation';
+import type { CitationSource } from '../../../shared/types';
+import { addCitationToGoogleDocs } from '../automation';
 
 const rectList = (): DOMRectList =>
   [

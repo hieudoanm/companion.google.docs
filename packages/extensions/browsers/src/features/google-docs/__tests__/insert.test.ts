@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { copyToClipboard, insertTextIntoGoogleDocs } from './insert';
+import { copyToClipboard, insertTextIntoGoogleDocs } from '../insert';
 
 const installEditorFrame = (options: {
   execCommand?: (command: string, ui: boolean, value: string) => boolean;

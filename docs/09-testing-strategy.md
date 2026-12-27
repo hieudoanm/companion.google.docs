@@ -18,7 +18,8 @@
 
 ## Acceptance criteria
 
-- `pnpm typecheck` + `pnpm lint:check` + `pnpm test` + `pnpm build` green.
+- `pnpm typecheck` + `pnpm lint:check` + `pnpm test` + `pnpm build` green;
+  extension coverage stays at or above the configured 80% thresholds.
 - `web-ext lint` zero errors on both dist variants.
 - `make package` produces all six artifacts.
 - Live run: sidebar opens, correct style + source type selected, contributors

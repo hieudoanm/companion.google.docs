@@ -3,18 +3,19 @@
 ## Components
 
 ```text
-┌─────────────┐   ┌──────────────────────────────────────────┐
-│ popup (UI)  │   │ content script (docs.google.com)         │
-│ panel input │   │ in-document panel + sidebar automation   │
-└──────┬──────┘   └───────────────────┬──────────────────────┘
-       │          runtime messages    │
-       └──────────────┬───────────────┘
-                      ▼
-          ┌───────────────────────┐        ┌────────────────────┐
-          │ background worker     │ ─────▶ │ api.crossref.org   │
-          │ doi.ts / api.ts /     │ fetch  │ /works/{doi}       │
-          │ normalize.ts          │        └────────────────────┘
-          └───────────────────────┘
+┌──────────────────────────────────────────┐
+│ content script (docs.google.com)         │
+│ floating widget + sidebar automation     │
+└───────────────────┬──────────────────────┘
+                    │ runtime message: DOI input
+                    ▼
+        ┌───────────────────────┐        ┌────────────────────┐
+        │ background worker     │ ─────▶ │ api.crossref.org   │
+        │ api.ts / normalize.ts │ fetch  │ /works/{doi}       │
+        └───────────────────────┘        └────────────────────┘
+                    │
+                    ▼
+        normalised citation metadata returned to the content script
 ```
 
 ### `features/crossref/`
@@ -25,6 +26,11 @@
 - **`normalize.ts`** — maps a Crossref work into the internal citation model:
   HTML entity decoding in titles, contributor splitting (person vs.
   corporation), date parts, journal fields, source-type mapping.
+
+### `features/floating-widget/`
+
+- **`widget.ts`** — Shadow DOM shell for the in-page controls; isolates the
+  widget styles and form markup from Google Docs' CSS.
 
 ### `features/google-docs/`
 

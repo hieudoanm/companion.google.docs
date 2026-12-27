@@ -5,9 +5,9 @@
 | Concern      | Choice                     | Notes                            |
 | ------------ | -------------------------- | -------------------------------- |
 | Language     | TypeScript (strict)        | single codebase → MV2 + MV3      |
-| Bundler      | Vite                       | separate entries: content/bg/ui  |
+| Bundler      | Vite                       | content/background entries       |
 | Runtime deps | none                       | Web Extension APIs only          |
-| Tests        | vitest + jsdom             | 24 unit/DOM automation tests     |
+| Tests        | vitest + jsdom             | coverage-enforced DOM tests      |
 | Lint/format  | eslint + prettier          | `lint`/`lint:check`/`format`     |
 | Packaging    | make + zip + web-ext + crx | `google-docs-companion-v{2,3}.*` |
 

@@ -2,15 +2,12 @@
 
 ## Surfaces
 
-### In-document panel
+### Floating widget
 
-Small, quiet card anchored in the document corner. Single input + submit.
-States: idle → resolving → filling → done/error. Never blocks typing in the
-document; collapsible.
-
-### Toolbar popup
-
-Same input for users who prefer the browser action. Mirrors panel behaviour.
+Small, quiet floating card anchored in the document corner and opened from a
+blue DOI launcher. It contains the DOI input, citation controls, and lorem
+ipsum controls. States: idle → resolving → filling → done/error. Never blocks
+typing in the document; collapsible.
 
 ### Error display
 

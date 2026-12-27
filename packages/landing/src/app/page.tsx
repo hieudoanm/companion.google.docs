@@ -62,7 +62,7 @@ const STEPS = [
   },
   {
     title: 'Paste it in the panel',
-    body: 'Click the extension’s panel inside your Google Doc (or the toolbar popup) and paste the DOI. The extension fetches metadata from Crossref.',
+    body: 'Click the extension’s floating widget inside your Google Doc and paste the DOI. The extension fetches metadata from Crossref.',
     snippet: 'api.crossref.org/works/{doi} → title, authors, journal…',
   },
   {
@@ -201,9 +201,9 @@ const HomePage: NextPage = () => (
             Open source, hackable
           </h3>
           <p className="text-base-content/60 mx-auto mb-4 max-w-md text-sm">
-            TypeScript end to end — content script, popup, Crossref client, and
-            a sidebar automation layer with unit tests. Issues and pull requests
-            welcome.
+            TypeScript end to end — content script, floating widget, Crossref
+            client, and a sidebar automation layer with unit tests. Issues and
+            pull requests welcome.
           </p>
           <a
             href={EXTENSION}

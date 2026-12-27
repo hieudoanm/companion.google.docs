@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createLogger } from './logger';
+import { createLogger } from '../logger';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -27,9 +27,9 @@ describe('createLogger', () => {
 
   it('prefixes error messages', () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
-    createLogger('popup').error(new Error('boom'));
+    createLogger('widget').error(new Error('boom'));
     expect(error).toHaveBeenCalledWith(
-      '[google-docs-companion:popup]',
+      '[google-docs-companion:widget]',
       expect.any(Error)
     );
   });
