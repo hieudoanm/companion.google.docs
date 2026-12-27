@@ -54,9 +54,7 @@ describe('DocsSearch', () => {
     render(<DocsSearch />);
     const input = screen.getByRole('searchbox', { name: /search docs/i });
     fireEvent.change(input, { target: { value: 'zzzznotfound' } });
-    await waitFor(() =>
-      expect(screen.getByText(/no results/i)).toBeTruthy()
-    );
+    await waitFor(() => expect(screen.getByText(/no results/i)).toBeTruthy());
   });
 
   it('navigates with keyboard arrows and Enter', async () => {
@@ -69,9 +67,7 @@ describe('DocsSearch', () => {
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });
     // panel closed after navigation
-    await waitFor(() =>
-      expect(screen.queryByText('Introduction')).toBeNull()
-    );
+    await waitFor(() => expect(screen.queryByText('Introduction')).toBeNull());
   });
 
   it('closes on Escape and on outside click', async () => {
@@ -80,15 +76,11 @@ describe('DocsSearch', () => {
     fireEvent.change(input, { target: { value: 'introduction' } });
     await waitFor(() => screen.getByText('Introduction'));
     fireEvent.keyDown(input, { key: 'Escape' });
-    await waitFor(() =>
-      expect(screen.queryByText('Introduction')).toBeNull()
-    );
+    await waitFor(() => expect(screen.queryByText('Introduction')).toBeNull());
     fireEvent.change(input, { target: { value: 'welcome' } });
     await waitFor(() => screen.getByText('Introduction'));
     fireEvent.mouseDown(document.body);
-    await waitFor(() =>
-      expect(screen.queryByText('Introduction')).toBeNull()
-    );
+    await waitFor(() => expect(screen.queryByText('Introduction')).toBeNull());
   });
 
   it('handles fetch failure gracefully', async () => {
@@ -97,9 +89,7 @@ describe('DocsSearch', () => {
     render(<DocsSearch />);
     const input = screen.getByRole('searchbox', { name: /search docs/i });
     fireEvent.change(input, { target: { value: 'introduction' } });
-    await waitFor(() =>
-      expect(screen.getByText(/no results/i)).toBeTruthy()
-    );
+    await waitFor(() => expect(screen.getByText(/no results/i)).toBeTruthy());
   });
 
   it('closes the panel when a result link is clicked', async () => {
