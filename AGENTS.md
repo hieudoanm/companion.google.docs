@@ -8,8 +8,10 @@ built-in Tools → Citations sidebar to create a citation source.
 
 ## Structure
 
-- `packages/extensions/browsers` — `@google-docs-companion/browser`, dual
-  MV2/MV3 Vite build. See its `AGENTS.md` for extension-specific rules.
+- `packages/extensions/browsers` — extension workspace split into
+  `typescript/` (`@google-docs-companion/browser`, dual MV2/MV3 Vite build)
+  and `swift/` (Safari wrapper). See its `AGENTS.md` for extension-specific
+  rules.
 - `packages/landing` — `@google-docs-companion/landing`, Next.js static export
   under `basePath: /companion.google.docs`, deployed to GitHub Pages. See its
   `AGENTS.md`.
@@ -18,7 +20,7 @@ built-in Tools → Citations sidebar to create a citation source.
 - `docs/` — product/technical specification (numbered `00`–`12` + `spec.md`).
 - `scripts/` — `install.sh` (release artifacts) + `install-local.sh` (local
   build).
-- `.github/workflows/ci.yaml` — extension quality + build + `latest` release +
+- `.github/workflows/` — extension quality/build/release automation and
   landing build/deploy to GitHub Pages.
 - `README.md` — user setup, usage, limitations, privacy, and permissions.
 
@@ -35,8 +37,10 @@ pnpm extension:package
 
 - Runtime code stays dependency-free; the content script uses only Web
   Extension APIs. No analytics, telemetry, remote code, or backend.
-- Crossref access belongs in `src/features/crossref/`; Google Docs DOM access
-  belongs in `src/features/google-docs/`.
+- Crossref access belongs in
+  `packages/extensions/browsers/typescript/src/features/crossref/`; Google Docs
+  DOM access belongs in
+  `packages/extensions/browsers/typescript/src/features/google-docs/`.
 - Keep DOI parsing and Crossref normalization pure and unit-tested where
   practical.
 - Commit messages use Conventional Commits. Do not add AI attribution or

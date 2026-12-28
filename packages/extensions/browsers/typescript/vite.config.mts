@@ -1,8 +1,10 @@
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const ENTRY = process.env.ENTRY ?? 'content';
-const OUT = resolve(__dirname, '.build');
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const OUT = resolve(ROOT, '.build');
 
 const entries: Record<string, [string, string]> = {
   content: ['src/content/index.ts', 'GoogleDocsCompanionContent'],
@@ -21,7 +23,7 @@ export default defineConfig(() => {
       emptyOutDir: true,
       publicDir: false,
       lib: {
-        entry: resolve(__dirname, entry),
+        entry: resolve(ROOT, entry),
         formats: ['iife' as const],
         name,
       },

@@ -6,7 +6,8 @@
   validation against Google Docs.
 - Google updates its Docs UI frequently; selector drift is the primary
   operational risk. When filling breaks, inspect
-  `packages/extensions/browsers/src/features/google-docs/` selectors first.
+  `packages/extensions/browsers/typescript/src/features/google-docs/` selectors
+  first.
 
 ## Security
 

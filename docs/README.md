@@ -70,7 +70,7 @@ See [`01-requirements.md`](01-requirements.md).
 
 | Surface                        | Purpose                                                   |
 | ------------------------------ | --------------------------------------------------------- |
-| `packages/extensions/browsers` | `@google-docs-companion/browser` — MV2+MV3 Vite extension |
+| `packages/extensions/browsers` | Extension workspace: `typescript/` WebExtension + `swift/` Safari wrapper |
 | `packages/landing`             | `@google-docs-companion/landing` — Next.js static site    |
 | `assets/`                      | Branding SVG sources + sync scripts                       |
 | `scripts/`                     | `install.sh` / `install-local.sh`                         |

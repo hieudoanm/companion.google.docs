@@ -16,7 +16,7 @@ describe('build packaging configuration', () => {
   });
 
   it('builds only the background and content entries', () => {
-    const viteConfig = readPackageFile('vite.config.ts');
+    const viteConfig = readPackageFile('vite.config.mts');
     const makefile = readPackageFile('Makefile');
 
     expect(viteConfig).toContain('src/content/index.ts');
@@ -46,5 +46,20 @@ describe('build packaging configuration', () => {
         'google-docs-companion@hieudoanm.github.io'
       );
     }
+  });
+
+  it('isolates TypeScript and Safari build ownership', () => {
+    const rootMakefile = readPackageFile('../Makefile');
+    const typescriptMakefile = readPackageFile('Makefile');
+    const swiftMakefile = readPackageFile('../swift/Makefile');
+
+    expect(rootMakefile).toContain('$(MAKE) -C $(TYPESCRIPT_DIR) build');
+    expect(rootMakefile).toContain('$(MAKE) -C $(TYPESCRIPT_DIR) package');
+    expect(rootMakefile).toContain('$(MAKE) -C $(SWIFT_DIR) safari');
+    expect(rootMakefile).not.toContain('ENTRY=content');
+    expect(typescriptMakefile).toContain('ARTIFACTS = ../download');
+    expect(typescriptMakefile).not.toContain('xcodebuild');
+    expect(swiftMakefile).toContain('TYPESCRIPT_DIR = ../typescript');
+    expect(swiftMakefile).toContain('GoogleDocsCompanion.xcodeproj');
   });
 });

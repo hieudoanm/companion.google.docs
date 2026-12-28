@@ -43,10 +43,23 @@
 - **`fields.ts`** — declarative field-value mapping with label aliases per
   citation-style form variant.
 
+### Build ownership
+
+- `packages/extensions/browsers/typescript/` owns the WebExtension source,
+  typecheck/test/lint tooling, Vite builds, per-variant assembly and
+  zip/xpi/crx packaging. Its outputs are `typescript/dist/v2` and
+  `typescript/dist/v3`.
+- `packages/extensions/browsers/swift/` owns the Safari host app, extension
+  handler and Xcode packaging. It consumes only the generated MV3 artifact by
+  syncing `typescript/dist/v3` into `swift/Resources/`; it does not compile or
+  reference TypeScript sources directly.
+- The parent `packages/extensions/browsers/Makefile` delegates into those two
+  directories and keeps final artifacts in the shared `download/` directory.
+
 ### Process separation
 
 - MV3: service worker background; MV2: event page. Same TypeScript source,
-  both built with Vite from `packages/extensions/browsers`.
+  both built with Vite from `packages/extensions/browsers/typescript`.
 - The content script never fetches Crossref directly — the background worker
   owns network access, keeping the content script audit-simple.
 

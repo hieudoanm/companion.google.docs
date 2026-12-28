@@ -45,5 +45,6 @@ floating widget + citations-sidebar automation
 
 One TypeScript codebase builds both targets with Vite:
 
-- `dist/v3` — Manifest V3 for Chromium browsers (service worker background)
-- `dist/v2` — Manifest V2 for Firefox (event page background)
+- `typescript/dist/v3` — Manifest V3 for Chromium browsers (service worker
+  background)
+- `typescript/dist/v2` — Manifest V2 for Firefox (event page background)

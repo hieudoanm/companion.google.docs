@@ -1,6 +1,6 @@
 # 08 — Tech stack
 
-## Extension (`packages/extensions/browsers`)
+## Extension (`packages/extensions/browsers/typescript`)
 
 | Concern      | Choice                     | Notes                            |
 | ------------ | -------------------------- | -------------------------------- |
@@ -10,6 +10,7 @@
 | Tests        | vitest + jsdom             | coverage-enforced DOM tests      |
 | Lint/format  | eslint + prettier          | `lint`/`lint:check`/`format`     |
 | Packaging    | make + zip + web-ext + crx | `google-docs-companion-v{2,3}.*` |
+| Safari       | Swift/Xcode                | consumes `typescript/dist/v3`    |
 
 ## Landing (`packages/landing`)
 

@@ -10,12 +10,12 @@ git clone https://github.com/hieudoanm/companion.google.docs
 cd companion.google.docs
 
 pnpm install
-pnpm --filter @google-docs/browser build    # extension → dist/v2 + dist/v3
-pnpm --filter @google-docs/landing dev      # landing site on :3000
+pnpm --filter @google-docs-companion/browser build    # extension → typescript/dist/v2 + dist/v3
+pnpm --filter @google-docs-companion/landing dev      # landing site on :3000
 ```
 
-Load `packages/extensions/browsers/dist/v3` via `chrome://extensions` →
-Load unpacked to test changes against a real Google Docs document.
+Load `packages/extensions/browsers/typescript/dist/v3` via `chrome://extensions`
+→ Load unpacked to test changes against a real Google Docs document.
 
 ## Ground rules
 

@@ -8,7 +8,7 @@
 ## Phase 1 — DOI → citation core ✅
 
 - DOI parser, Crossref client, normaliser with unit tests.
-- Popup + in-document panel input.
+- Floating in-document widget input.
 
 ## Phase 2 — sidebar automation ✅
 

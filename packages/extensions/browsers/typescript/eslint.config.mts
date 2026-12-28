@@ -5,14 +5,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   {
-    ignores: [
-      'dist/**',
-      '.build/**',
-      'download/**',
-      'coverage/**',
-      'safari/build/**',
-      'safari/Resources/**',
-    ],
+    ignores: ['dist/**', '.build/**', 'coverage/**'],
   },
   {
     files: ['**/*.{js,mjs,cjs,ts,mts}'],

@@ -52,7 +52,8 @@ pnpm run typecheck
 - Raster assets (`logo.png`, `og.png`, `favicon.ico`) are rendered from the SVG
   sources in `assets/` with `rsvg-convert`/`magick` — regenerate them when the
   SVGs change (`assets/svg-to-png.sh`, `assets/sync-assets.sh`).
-- The extension lives in `packages/extensions/browsers`; release asset names on
+- The WebExtension lives in `packages/extensions/browsers/typescript` and the
+  Safari wrapper in `packages/extensions/browsers/swift`; release asset names on
   the downloads page (`google-docs-companion-v{2,3}.{zip,xpi,crx}`) must match
   what the extension packaging produces.
 

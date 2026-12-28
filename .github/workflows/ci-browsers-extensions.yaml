@@ -40,19 +40,19 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Typecheck
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm typecheck
 
       - name: Lint
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm lint:check
 
       - name: Format check
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm format:check
 
       - name: Test (coverage)
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: pnpm test:coverage
 
   extension-build:
@@ -81,17 +81,17 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build extension (MV2 + MV3)
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: make build
 
       - name: Lint extension manifests
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: make lint
 
-      # dist/v2 + dist/v3 are already built — package them as
+      # typescript/dist/v2 + typescript/dist/v3 are already built — package them as
       # download/google-docs-companion-v{2,3}.{zip,xpi,crx}.
       - name: Package extension artifacts
-        working-directory: packages/extensions/browsers
+        working-directory: packages/extensions/browsers/typescript
         run: make zip xpi crx
 
 
@@ -124,8 +124,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
       - name: Package extension artifacts
-        working-directory: packages/extensions/browsers
-        run: make zip xpi crx
+        working-directory: packages/extensions/browsers/typescript
+        run: make package
       - name: Package Safari extension
         working-directory: packages/extensions/browsers
         run: make safari

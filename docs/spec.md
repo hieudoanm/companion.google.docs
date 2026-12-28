@@ -42,5 +42,5 @@ retyping it is slow and error-prone.
 
 ## Surfaces
 
-- MV3 (`dist/v3`): Chrome, Edge, Chromium — service-worker background.
-- MV2 (`dist/v2`): Firefox — event-page background.
+- MV3 (`typescript/dist/v3`): Chrome, Edge, Chromium — service-worker background.
+- MV2 (`typescript/dist/v2`): Firefox — event-page background.

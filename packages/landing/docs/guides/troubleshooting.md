@@ -27,7 +27,7 @@ order: 6
   retry.
 - Google updates its UI frequently. If the form layout changed, file an issue
   with the citation style and a screenshot — the automation selectors live in
-  `packages/extensions/browsers/src/features/google-docs/`.
+  `packages/extensions/browsers/typescript/src/features/google-docs/`.
 - Some Crossref records genuinely lack fields (no page numbers, no issue); the
   extension can only fill what Crossref returns.
 
