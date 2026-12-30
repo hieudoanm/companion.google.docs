@@ -6,7 +6,6 @@ Browser extensions for Google Docs: turn a DOI or DOI link into a source in the 
 
 ![Terminal install of the browser extension](assets/demo/png/terminal.png)
 
-
 ## Features
 
 - Accepts bare DOIs, `doi:` prefixes, and `https://doi.org/…` links.
@@ -25,67 +24,11 @@ Browser extensions for Google Docs: turn a DOI or DOI link into a source in the 
 - Can stop before saving so you can review the generated citation-source form.
 - No analytics, telemetry, remote code, or backend service.
 
-## Repository structure
-
-```text
-packages/extensions/browsers/   # extension workspace
-├── typescript/                 # @google-docs-companion/browser WebExtension
-│   ├── src/background/         # Crossref lookup runtime messages
-│   ├── src/content/            # floating in-document widget and citation automation
-│   ├── src/features/crossref/  # DOI parsing, API client, Crossref normalization
-│   ├── src/features/floating-widget/ # shadow-DOM floating widget shell
-│   ├── src/features/google-docs/ # citations-sidebar DOM automation, text insertion
-│   ├── src/features/lorem/     # lorem ipsum generator
-│   ├── public/manifest/v2/     # Firefox/legacy MV2 manifest
-│   ├── public/manifest/v3/     # Chromium/modern Firefox MV3 manifest
-│   └── Makefile                # TypeScript dist and package assembly
-├── swift/                      # Swift/Xcode Safari wrapper
-└── Makefile                    # delegates build ownership to typescript/ and swift/
-packages/landing/               # @google-docs-companion/landing — Next.js static
-│                               #   site: product page, downloads, user docs
-├── src/app/                    # routes: /, /downloads, /docs/[[...slug]]
-├── src/components/molecules/   # shared byte-identical components
-└── docs/                       # user-facing documentation markdown
-assets/                         # canonical branding SVGs + generated PNGs
-├── branding/                   # logo/og/favicon sources
-├── demo/                       # animated terminal demo
-├── svg-to-png.sh               # svg → png regeneration
-└── sync-assets.sh              # branding → packages/landing/public/
-docs/                           # product/technical specification (00–12 + spec)
-scripts/install.sh              # install from the latest release artifacts
-scripts/install-local.sh        # build and unpack/copy a local install
-```
-
 ## Requirements
 
 - Node.js 26.15.0 or newer
 - pnpm 12 or newer
 - GNU make
-
-## Build
-
-```bash
-pnpm install
-pnpm typecheck
-pnpm lint:check
-pnpm test
-pnpm build
-```
-
-The TypeScript build writes unpacked extensions to:
-
-- `packages/extensions/browsers/typescript/dist/v2` — Manifest V2, intended for Firefox/legacy browsers
-- `packages/extensions/browsers/typescript/dist/v3` — Manifest V3, intended for Chrome/Edge/Chromium and modern Firefox
-
-`packages/extensions/browsers/swift` is the Xcode project (xcodegen) wrapping the MV3 build as a Safari web extension; `make safari` produces `download/google-docs-companion-safari.zip` on macOS.
-
-Create zip/xpi/crx artifacts with:
-
-```bash
-pnpm extension:package
-```
-
-Artifacts are written to `packages/extensions/browsers/download/`.
 
 ## Install from a release
 
