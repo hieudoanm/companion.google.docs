@@ -1,6 +1,6 @@
 # packages/extensions — Google Docs Companion browser extension
 
-`@google-docs-companion/browser` — accepts a DOI or DOI URL, fetches metadata
+`@companion.google.docs/browser` — accepts a DOI or DOI URL, fetches metadata
 from the public Crossref API, and automates Google Docs' built-in **Tools →
 Citations** sidebar to create a citation source. Also inserts generated lorem
 ipsum placeholder text at the cursor. TypeScript, Vite dual build. See

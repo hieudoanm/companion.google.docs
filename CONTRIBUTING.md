@@ -10,8 +10,8 @@ git clone https://github.com/hieudoanm/companion.google.docs
 cd companion.google.docs
 
 pnpm install
-pnpm --filter @google-docs-companion/browser build    # extension → typescript/dist/v2 + dist/v3
-pnpm --filter @google-docs-companion/landing dev      # landing site on :3000
+pnpm --filter @companion.google.docs/browser build    # extension → typescript/dist/v2 + dist/v3
+pnpm --filter @companion.google.docs/landing dev      # landing site on :3000
 ```
 
 Load `packages/extensions/browsers/typescript/dist/v3` via `chrome://extensions`

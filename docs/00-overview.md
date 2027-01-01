@@ -10,7 +10,7 @@ Product vision and scope for `companion.google.docs` (Google Docs Companion).
   removes the tedious, error-prone part while leaving the user in control of
   the final save.
 - **Surfaces:** `packages/extensions/browsers/typescript`
-  (`@google-docs-companion/browser`, dual MV2/MV3 Vite build),
+  (`@companion.google.docs/browser`, dual MV2/MV3 Vite build),
   `packages/extensions/browsers/swift` (Safari wrapper), `packages/landing`
   (static Next.js site), `assets/` branding, `scripts/install*.sh`.
 - **Scope boundary:** dependency-free runtime — the content script uses

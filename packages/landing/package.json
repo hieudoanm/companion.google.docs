@@ -1,5 +1,5 @@
 {
-  "name": "@google-docs-companion/landing",
+  "name": "@companion.google.docs/landing",
   "version": "0.0.1",
   "private": true,
   "packageManager": "pnpm@12.31.0",

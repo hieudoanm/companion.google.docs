@@ -24,7 +24,7 @@ Rules for working in `assets/`.
   run `svg-to-png.sh`, and `sync-assets.sh` too if it feeds the landing page.
 - Terminal/demo text must match real repo behaviour: `install.sh` fetches
   `google-docs-companion-v{2,3}.{zip,xpi,crx}` from the `latest` release; the
-  extension builds via `pnpm --filter @google-docs-companion/browser build`.
+  extension builds via `pnpm --filter @companion.google.docs/browser build`.
 - Keep the demo dark-terminal aesthetic: `#0b0b0b` background, `#141414`
   window, `#ff8a5c` prompt, `#7dd3a8` success, `#1a73e8`/`#1557b0` Google
   Docs blue accents, mono font stack.

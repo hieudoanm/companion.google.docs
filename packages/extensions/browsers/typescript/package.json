@@ -1,5 +1,5 @@
 {
-  "name": "@google-docs-companion/browser",
+  "name": "@companion.google.docs/browser",
   "version": "0.0.1",
   "private": true,
   "description": "Add DOI metadata from Crossref to the Google Docs citations tool.",

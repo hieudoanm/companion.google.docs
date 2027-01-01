@@ -9,10 +9,10 @@ built-in Tools → Citations sidebar to create a citation source.
 ## Structure
 
 - `packages/extensions/browsers` — extension workspace split into
-  `typescript/` (`@google-docs-companion/browser`, dual MV2/MV3 Vite build)
+  `typescript/` (`@companion.google.docs/browser`, dual MV2/MV3 Vite build)
   and `swift/` (Safari wrapper). See its `AGENTS.md` for extension-specific
   rules.
-- `packages/landing` — `@google-docs-companion/landing`, Next.js static export
+- `packages/landing` — `@companion.google.docs/landing`, Next.js static export
   under `basePath: /companion.google.docs`, deployed to GitHub Pages. See its
   `AGENTS.md`.
 - `assets/` — canonical branding SVG sources; `svg-to-png.sh` regenerates

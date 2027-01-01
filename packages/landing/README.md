@@ -1,4 +1,4 @@
-# @google-docs-companion/landing
+# @companion.google.docs/landing
 
 Static landing site for
 [companion.google.docs](https://hieudoanm.github.io/companion.google.docs/) —

@@ -1,6 +1,6 @@
 # AGENTS.md — packages/extensions/browsers
 
-Scope: the `@google-docs-companion/browser` extension. It accepts a DOI or DOI
+Scope: the `@companion.google.docs/browser` extension. It accepts a DOI or DOI
 URL, fetches Crossref metadata through the background context, and fills Google
 Docs' citations sidebar. The WebExtension implementation lives in `typescript/`;
 the Safari wrapper lives in `swift/`. The two are deliberately separate build
